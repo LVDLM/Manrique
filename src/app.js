@@ -17,7 +17,21 @@ function avanzar(){
   if(!E.cola.length && E.i>=ACTOS[E.acto].nodos.length){E.acto++;E.i=0;E.entreacto=true;if(E.acto>=ACTOS.length){E.fin=true;E.entreacto=false}}
   pintar(true);
 }
-function muerte(txt){const d=h("div","muerte"),img=h("img","retrato"),t=h("div","parlamento");img.src=RETRATO;img.alt="";t.appendChild(h("span","quien","La Muerte"));t.appendChild(h("p",null,txt));d.append(img,t);return d}
+const visto=new Set(); let turno=0; // para que cada uno hable cuando termina el otro
+const clave=t=>E?E.acto+":"+E.i+":"+E.cola.length+":"+t:t;
+function escribir(el,trozos,paso,k){
+  if(visto.has(k))return; visto.add(k); el.classList.add("escribe");
+  trozos.forEach((s,i)=>s.style.animationDelay=(turno+i*paso)+"ms");
+  turno+=trozos.length*paso+300;
+  el.onclick=()=>el.classList.remove("escribe");
+}
+function palabras(p,txt){return txt.split(" ").map((w,i)=>{if(i)p.append(" ");const s=h("span","trozo",w);p.appendChild(s);return s})}
+function jorge(cont){
+  const d=h("div","jorge"),t=h("div","parlamento");t.appendChild(h("span","quien","Jorge Manrique"));t.appendChild(cont);d.appendChild(t);
+  if(RETRATO_JORGE){const img=h("img","retrato-jorge");img.src=RETRATO_JORGE;img.alt="";d.appendChild(img)}
+  return d;
+}
+function muerte(txt){const d=h("div","muerte"),img=h("img","retrato"),t=h("div","parlamento");img.src=RETRATO;img.alt="";t.appendChild(h("span","quien","La Muerte"));const p=h("p");t.appendChild(p);escribir(p,palabras(p,txt),60,clave(txt));d.append(img,t);return d}
 function boton(txt,fn,cls){const b=h("button",cls||"btn",txt);b.type="button";b.onclick=fn;return b}
 function marcador(){
   $("puntos").textContent=E?E.pts+" / "+E.max:"0 / 0";
@@ -36,7 +50,7 @@ function puntosDe(n,tag){
 }
 const suma=a=>a.reduce((x,y)=>x+y,0);
 function pintar(mover){
-  guardar(); raiz.innerHTML=""; marcador(); raiz.classList.toggle("nueva",!!mover);
+  turno=0; guardar(); raiz.innerHTML=""; marcador(); raiz.classList.toggle("nueva",!!mover);
   if(E.fin){final();}
   else if(E.entreacto){
     const a=ACTOS[E.acto];raiz.appendChild(h("p","acto",a.t));raiz.appendChild(h("h2",null,a.s));raiz.appendChild(h("p","nota",a.c));
@@ -50,7 +64,7 @@ function pintar(mover){
 function habla(n){raiz.appendChild(muerte(n.m));raiz.appendChild(boton("Responderle",avanzar))}
 function eleccion(n){
   raiz.appendChild(muerte(n.m));
-  if(E.fase){raiz.appendChild(h("p","tu",n.ops[E.fase.k][0]));raiz.appendChild(muerte(n.ops[E.fase.k][1]));raiz.appendChild(boton("Continuar",avanzar));return}
+  if(E.fase){const p=h("p");const dicho=n.ops[E.fase.k][0];escribir(p,palabras(p,dicho),60,clave(dicho));raiz.appendChild(jorge(p));raiz.appendChild(muerte(n.ops[E.fase.k][1]));raiz.appendChild(boton("Continuar",avanzar));return}
   const g=h("div","ops una");n.ops.forEach((o,k)=>g.appendChild(boton(o[0],()=>{E.fase={k};if(n.clave)E[n.clave]=o[0];pintar()},"op")));raiz.appendChild(g);
 }
 function ruta(n){
@@ -75,8 +89,10 @@ function verso(v){
   }
   const tag=ult, p=puntosDe(n,tag), tot=suma(p);
   const res=h("div","juicio");
+  const mia=estrofa(tag==="o"?n.o:n[tag].t,tag==="o"?"":"taller");
+  escribir(mia,[...mia.children],450,clave(v.id+tag));
+  res.appendChild(jorge(mia));
   res.appendChild(muerte(REACCION[tot===10?"alta":tot>=6?"media":"baja"][v.id.length%3]));
-  res.appendChild(estrofa(tag==="o"?n.o:n[tag].t,tag==="o"?"":"taller"));
   const ul=h("ul","rubrica");[["Medida y pie quebrado",3],["Rima",2],["Figuras",3],["Ideas y léxico",2]].forEach(([nom,m],i)=>{
     const li=h("li");li.appendChild(h("span",null,nom));li.appendChild(h("b",null,p[i]+" de "+m));ul.appendChild(li)});
   res.appendChild(ul);
@@ -142,7 +158,7 @@ function taller(){
 }
 function empezar(a){E=nuevo(a);E.entreacto=true;pintar(true)}
 function inicio(){
-  const g=leer();E=null;raiz.innerHTML="";marcador();
+  visto.clear();const g=leer();E=null;raiz.innerHTML="";marcador();
   raiz.appendChild(h("p",null,"Ocaña, 1476. Don Rodrigo Manrique, maestre de Santiago, ha muerto. Tú eres su hijo Jorge, poeta y soldado. Esta noche la Muerte se sienta a tu mesa, y de vuestra conversación nacerá un poema."));
   raiz.appendChild(h("p","nota","En cada turno elige la sextilla que mejor suene a Manrique. Se puntúan la medida, la rima, las figuras y las ideas. En las Coplas la Muerte habla con don Rodrigo; este diálogo con Jorge es una ficción para aprender cómo está hecho el poema."));
   const f=h("div","fila");

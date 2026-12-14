@@ -3,12 +3,17 @@ from pathlib import Path
 d = Path(__file__).parent
 import base64
 
-# Retrato de la Muerte: si existe src/muerte.jpg, .png o .webp se usa en lugar del dibujo
-for nombre, mime in [("muerte.jpg", "jpeg"), ("muerte.png", "png"), ("muerte.webp", "webp"), ("muerte.svg", "svg+xml")]:
-    if (d / nombre).exists():
-        datos = base64.b64encode((d / nombre).read_bytes()).decode()
-        break
-js = f'const RETRATO="data:image/{mime};base64,{datos}";\n' + "".join((d / f).read_text(encoding="utf-8") for f in ["metrica.js", "data.js", "juego.js", "app.js"])
+# Retratos: src/muerte.* y src/jorge.* (jpg, png o webp). Si no hay retrato de Jorge, se omite.
+def retrato(nombre):
+    for ext, mime in [("jpg", "jpeg"), ("png", "png"), ("webp", "webp")]:
+        f = d / f"{nombre}.{ext}"
+        if f.exists():
+            return f"data:image/{mime};base64,{base64.b64encode(f.read_bytes()).decode()}"
+    return ""
+
+
+js = f'const RETRATO="{retrato("muerte")}",RETRATO_JORGE="{retrato("jorge")}";\n' + "".join(
+    (d / f).read_text(encoding="utf-8") for f in ["metrica.js", "data.js", "juego.js", "app.js"])
 body = (d / "plantilla.html").read_text(encoding="utf-8").replace("/*SCRIPT*/", js)
 head = ('<!doctype html>\n<html lang="es">\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'

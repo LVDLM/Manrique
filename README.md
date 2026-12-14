@@ -24,9 +24,10 @@ Cada sextilla vale 10 puntos: medida y pie quebrado (3), rima (2), figuras (3), 
 - El texto de las *Coplas* se ha tomado de [textos.info](https://www.textos.info/jorge-manrique/coplas-por-la-muerte-de-su-padre/pdf), con la copla 40 corregida según la [edición crítica de Foulché-Delbosc](https://www.gutenberg.org/ebooks/49333). Conviene cotejarlo con la edición que use el centro.
 - El progreso se guarda solo en el navegador del alumno. El resultado se entrega con «Copiar mi informe».
 
-## Retrato de la Muerte
+## Retratos
 
-Para cambiarlo, guarda la imagen como `src/muerte.jpg` (o `.png`, `.webp`) y vuelve a generar. Usa solo imágenes que tengas derecho a distribuir.
+- La Muerte: `src/muerte.png`, procedente de [pngegg](https://www.pngegg.com/es/png-bnrtf), indicada allí como de uso no comercial.
+- Jorge Manrique: añade `src/jorge.jpg` (o `.png`, `.webp`) y vuelve a generar. Se muestra en blanco y negro junto a sus respuestas.
 
 ## Editar
 
