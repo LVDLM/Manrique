@@ -34,7 +34,7 @@ function jorge(cont){
 function muerte(txt){const d=h("div","muerte"),img=h("img","retrato"),t=h("div","parlamento");img.src=RETRATO;img.alt="";t.appendChild(h("span","quien","La Muerte"));const p=h("p");t.appendChild(p);escribir(p,palabras(p,txt),60,clave(txt));d.append(img,t);return d}
 function boton(txt,fn,cls){const b=h("button",cls||"btn",txt);b.type="button";b.onclick=fn;return b}
 function marcador(){
-  $("puntos").textContent=E?E.pts+" / "+E.max:"0 / 0";
+  $("puntos").textContent=E?E.pts+" / "+E.max+(E.extra?" · +"+E.extra+" extra":""):"0 / 0";
   ["v0","v1","v2"].forEach((id,k)=>$(id).classList.toggle("on",!!(E&&E.vidas[k])));
   const p=$("poema");p.innerHTML="";
   if(!E||!E.poema.length){p.appendChild(h("p","vacio","La página está en blanco. Cada respuesta tuya escribirá aquí media copla."));return}
@@ -93,15 +93,32 @@ function verso(v){
   escribir(mia,[...mia.children],450,clave(v.id+tag));
   res.appendChild(jorge(mia));
   res.appendChild(muerte(REACCION[tot===10?"alta":tot>=6?"media":"baja"][v.id.length%3]));
-  const ul=h("ul","rubrica");[["Medida y pie quebrado",3],["Rima",2],["Figuras",3],["Ideas y léxico",2]].forEach(([nom,m],i)=>{
-    const li=h("li");li.appendChild(h("span",null,nom));li.appendChild(h("b",null,p[i]+" de "+m));ul.appendChild(li)});
-  res.appendChild(ul);
-  if(tag!=="o"){res.appendChild(h("p",null,n[tag].w))}
+  if(tag!=="o"){
+    const ul=h("ul","rubrica");[["Medida y pie quebrado",3],["Rima",2],["Figuras",3],["Ideas y léxico",2]].forEach(([nom,m],i)=>{
+      const li=h("li");li.appendChild(h("span",null,nom));li.appendChild(h("b",null,p[i]+" de "+m));ul.appendChild(li)});
+    res.appendChild(ul);res.appendChild(h("p",null,n[tag].w));
+  }
   const puedeEnmendar=tag!=="o"&&f.intentos.length===1;
   if(tag==="o"||!puedeEnmendar){
-    if(tag!=="o"){res.appendChild(h("p","nota","Manrique escribió:"));res.appendChild(estrofa(n.o))}
-    const c=h("div","glosa");c.appendChild(h("span","quien","Glosa a la copla "+n.k));c.appendChild(h("p",null,n.n));res.appendChild(c);
-    res.appendChild(boton("Continuar",()=>{if(v.id in VIDAS)E.vidas[VIDAS[v.id]]=1;avanzar()}));
+    let original=mia;
+    if(tag!=="o"){res.appendChild(h("p","nota","Manrique escribió:"));original=estrofa(n.o);res.appendChild(original)}
+    const sigue=boton("Continuar",()=>{if(v.id in VIDAS)E.vidas[VIDAS[v.id]]=1;avanzar()});
+    const a=A[v.id];
+    // el reto solo tiene sentido si ha reconocido los versos: en otro caso se explica directamente
+    if(tag==="o"&&!f.ver&&f.k===undefined){
+      const c=h("div","glosa");c.appendChild(h("span","quien","Reto opcional: 2 puntos extra"));
+      if(!f.reto){c.appendChild(h("p",null,"¿Te atreves a analizar tus versos antes de ver la explicación?"));
+        const fila=h("div","fila");fila.appendChild(boton("Acepto el reto",()=>{f.reto=baraja([0,1,2]);pintar()},"btn sec"));
+        fila.appendChild(boton("Ver la explicación",()=>{f.ver=true;pintar()},"btn sec"));c.appendChild(fila)}
+      else{c.appendChild(h("p",null,a.q));const g=h("div","ops una");
+        f.reto.forEach(k=>g.appendChild(boton(a.r[k],()=>{f.k=k;if(k===0)E.extra=(E.extra||0)+2;pintar()},"op")));c.appendChild(g)}
+      res.appendChild(c);
+    } else {
+      if(f.k!==undefined)res.appendChild(h("p","veredicto",f.k===0?"Reto superado: 2 puntos extra.":`No era esa. La respuesta es: ${a.r[0]}.`));
+      res.appendChild(explica(v.id,original));
+      const c=h("div","glosa");c.appendChild(h("span","quien","Glosa a la copla "+n.k));c.appendChild(h("p",null,n.n));res.appendChild(c);
+    }
+    res.appendChild(sigue);
   } else {
     const fila=h("div","fila");
     fila.appendChild(boton("Enmendar el verso",()=>{f.enmienda=true;pintar()}));
@@ -131,13 +148,13 @@ function final(){
   const propios=E.poema.filter(x=>x.primera).length;
   raiz.appendChild(h("p","acto","Fin del diálogo"));raiz.appendChild(h("h2",null,grado));
   raiz.appendChild(muerte("Me voy sin ti, don Jorge. Volveré a su hora. Lo que has escrito, eso no sé cómo llevármelo."));
-  raiz.appendChild(h("p",null,`${E.pts} de ${E.max} puntos (${pc} %). Reconociste a la primera ${propios} de ${E.poema.length} sextillas de Manrique.`));
+  raiz.appendChild(h("p",null,`${E.pts} de ${E.max} puntos (${pc} %) y ${E.extra||0} puntos extra. Reconociste a la primera ${propios} de ${E.poema.length} sextillas de Manrique.`));
   if(typeof E.respVidas==="string")raiz.appendChild(h("p","nota",`Al empezar dijiste que un hombre tiene: «${E.respVidas}»`));
   const t=h("div","glosa");t.appendChild(h("span","quien","Las tres vidas"));
   [["Terrenal","«Este mundo es el camino / para el otro». Breve, mudable, igualada por la muerte."],["De la fama","«Otra vida más larga»: el recuerdo de las obras. Mejor que la terrenal, tampoco eterna."],["Eterna","«El vivir que es perdurable»: se gana con fe y obras, según el estado de cada uno."]].forEach(([a,b])=>{const p=h("p");p.appendChild(h("b",null,a+". "));p.append(b);t.appendChild(p)});
   raiz.appendChild(t);
   taller();
-  const rep=()=>`Coplas: diálogo con la Muerte\nAlumno/a: ${$("nombre").value||"(sin nombre)"}\nResultado: ${E.pts}/${E.max} (${pc} %) · ${grado}\nDesde el acto ${E.acto0+1}\nSextillas originales a la primera: ${propios}/${E.poema.length}\nCoplas falladas: ${E.poema.filter(x=>!x.primera).map(x=>N[x.id].k).join(", ")||"ninguna"}\n\nMi sextilla:\n${$("mia").value||"(sin escribir)"}`;
+  const rep=()=>`Coplas: diálogo con la Muerte\nAlumno/a: ${$("nombre").value||"(sin nombre)"}\nResultado: ${E.pts}/${E.max} (${pc} %) · ${grado}\nPuntos extra de los retos opcionales: ${E.extra||0}\nDesde el acto ${E.acto0+1}\nSextillas originales a la primera: ${propios}/${E.poema.length}\nCoplas falladas: ${E.poema.filter(x=>!x.primera).map(x=>N[x.id].k).join(", ")||"ninguna"}\n\nMi sextilla:\n${$("mia").value||"(sin escribir)"}`;
   const lab=h("label",null,"Tu nombre, para entregar el resultado");lab.htmlFor="nombre";const inp=h("input");inp.id="nombre";inp.value=E.nombre;inp.oninput=()=>{E.nombre=inp.value;guardar()};
   const out=h("textarea");out.id="informe";out.readOnly=true;out.rows=10;out.hidden=true;
   raiz.appendChild(lab);raiz.appendChild(inp);

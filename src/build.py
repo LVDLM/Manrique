@@ -13,7 +13,7 @@ def retrato(nombre):
 
 
 js = f'const RETRATO="{retrato("muerte")}",RETRATO_JORGE="{retrato("jorge")}";\n' + "".join(
-    (d / f).read_text(encoding="utf-8") for f in ["metrica.js", "data.js", "juego.js", "app.js"])
+    (d / f).read_text(encoding="utf-8") for f in ["metrica.js", "data.js", "analisis.js", "juego.js", "app.js"])
 body = (d / "plantilla.html").read_text(encoding="utf-8").replace("/*SCRIPT*/", js)
 head = ('<!doctype html>\n<html lang="es">\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'

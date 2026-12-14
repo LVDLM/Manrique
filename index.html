@@ -61,6 +61,16 @@ button{font:inherit;cursor:pointer}
 .fila{display:flex;flex-wrap:wrap;gap:12px}
 .juicio,.taller-propio{display:flex;flex-direction:column;gap:12px}
 .rubrica{list-style:none;margin:0;padding:0;max-width:22rem} .rubrica li{display:flex;justify-content:space-between;border-bottom:1px dotted var(--linea);font-variant-numeric:tabular-nums}
+.analisis{display:flex;flex-direction:column;gap:6px}
+.criterio{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:10px;text-align:left;background:var(--hoja);color:var(--fg);border:1px solid var(--linea);padding:8px 12px;font-size:.95rem;line-height:1.4}
+.criterio b{font-family:var(--disp);color:var(--azul);font-size:1.05rem}
+.criterio.fijo{cursor:default}
+button.criterio:hover,.criterio[aria-pressed="true"]{border-color:var(--rubrica)} .criterio[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--rubrica)}
+.estrofa.medida .v.q{background:color-mix(in srgb,var(--oro) 28%,transparent)}
+.estrofa.rimas .rima{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.estrofa.rimas .r0{color:var(--rubrica)} .estrofa.rimas .r1{color:var(--azul)} .estrofa.rimas .r2{color:var(--oro)}
+.estrofa.figuras .v.fig{text-decoration:underline wavy var(--rubrica);text-decoration-thickness:1px;text-underline-offset:4px}
+.veredicto{font-weight:600}
 .glosa{background:var(--hoja);border:1px solid var(--linea);padding:12px 16px;display:flex;flex-direction:column;gap:6px}
 input,textarea{font:inherit;background:var(--hoja);color:var(--fg);border:1px solid var(--linea);padding:8px 10px;width:100%;max-width:32rem}
 .cuenta li.ok{color:var(--azul)} .cuenta li.no{color:var(--rubrica)}
@@ -200,6 +210,52 @@ c40:{k:"40",o:"dio el alma a quien se la dio|(el cual la ponga en el cielo|en su
  c:{t:"Y así murió, entregando su alma al cielo,|rodeado de su querida familia|y servidores,|y aunque se fue, nos queda como consuelo|recordarlo en las noches de vigilia|con honores.",p:[0,1,0,2],w:"Recoge el consuelo, pero sin la copla ni el juego «dio… a quien se la dio»."},
  n:"Final en calma. Las tres vidas quedan reunidas: perdió la terrenal, se le desea la eterna y nos deja la fama en la memoria."}
 };
+// ---- Explicación de cada sextilla y reto opcional ----
+// f: figuras · v: versos que se resaltan (0-5) · i: ideas · q/r: pregunta del reto (la primera respuesta es la correcta)
+const A={
+c1a:{f:"Paralelismo y antítesis: «cómo se pasa la vida, / cómo se viene la muerte».",v:[3,4],i:"Exhortación a despertar, paso del tiempo (tempus fugit) y llegada silenciosa de la muerte.",q:"¿Qué figura une «cómo se pasa la vida» y «cómo se viene la muerte»?",r:["Paralelismo","Hipérbaton","Hipérbole"]},
+c1b:{f:"Anáfora exclamativa: «cuán…, cómo…, cómo…».",v:[0,1,3],i:"El placer es fugaz y su recuerdo duele. El pasado solo parece mejor «a nuestro parecer».",q:"¿Qué recurso es la repetición de «cómo» al comienzo de varios versos?",r:["Anáfora","Símil","Personificación"]},
+c3a:{f:"Metáfora que se prolonga en alegoría: las vidas son ríos y el mar es el morir.",v:[0,1,2],i:"La muerte es el destino común; allí acaban también los señoríos.",q:"«Nuestras vidas son los ríos» es…",r:["Una metáfora","Un símil","Una onomatopeya"]},
+camino:{f:"Gradación que recorre la vida: partimos, andamos, llegamos.",v:[0,1,2],i:"La vida como camino (homo viator) y la muerte como descanso.",q:"«Partimos…, andamos…, llegamos…» es una…",r:["Gradación","Paradoja","Hipérbole"]},
+edad:{f:"Metáfora «el arrabal de senectud» y enumeración de dones del cuerpo.",v:[4,5],i:"Los bienes físicos se vuelven pesadez con la vejez.",q:"«El arrabal de senectud» es…",r:["Una metáfora","Una antítesis","Una interrogación retórica"]},
+fortuna:{f:"Personificación de la Fortuna, que gira su rueda.",v:[0,1,2],i:"Los bienes son prestados e inestables.",q:"¿Qué imagen representa aquí la inestabilidad de los bienes?",r:["La rueda de la Fortuna","El río que va al mar","La flecha"]},
+c14:{f:"Antítesis y enumeración: papas, emperadores y prelados frente a pobres pastores.",v:[1,2,4,5],i:"El poder igualador de la muerte.",q:"¿Qué figura enfrenta a «papas y emperadores» con «pobres pastores»?",r:["Antítesis","Símil","Sinestesia"]},
+c16:{f:"Interrogaciones retóricas encadenadas, con anáfora de «qué».",v:[0,2,3,4],i:"Ubi sunt: dónde quedaron los poderosos de un pasado reciente.",q:"Estas preguntas que no esperan respuesta son…",r:["Interrogaciones retóricas","Apóstrofes a la Muerte","Exclamaciones irónicas"]},
+damas:{f:"Anáfora («¿Qué se hicieron…?»), enumeración sensorial y metáfora de las llamas.",v:[0,3],i:"Ubi sunt del mundo cortesano: belleza, fiestas y amores ya pasados.",q:"Las «llamas» de los amadores son metáfora de…",r:["La pasión amorosa","Las hogueras de la guerra","Los cirios de un funeral"]},
+tesoros:{f:"Interrogación retórica y metáfora «rocíos de los prados».",v:[4,5],i:"La riqueza se evapora como el rocío de la mañana.",q:"¿Qué sugiere la imagen «rocíos de los prados»?",r:["Algo que dura muy poco","La fertilidad de las tierras","Las lágrimas del rey"]},
+condestable:{f:"Enumeración y paralelismo: «¿qué le fueron…? ¿Qué fueron…?».",v:[3,4],i:"El poder solo trae dolor cuando hay que dejarlo.",q:"«¿Qué le fueron sino lloros? / ¿Qué fueron sino pesares?» es un…",r:["Paralelismo","Símil","Oxímoron"]},
+c24:{f:"Apóstrofe: el poeta habla a la Muerte, personificada y armada con su flecha.",v:[3,4,5],i:"Ninguna defensa sirve contra la muerte.",q:"Cuando el poeta dice «si tú vienes airada», usa…",r:["Un apóstrofe","Una metonimia","Una gradación"]},
+c26:{f:"Exclamaciones, paralelismo y antítesis entre «amigo» y «enemigo».",v:[0,3],i:"Retrato del caballero ejemplar: leal con los suyos y temible en la guerra.",q:"«Amigo de sus amigos» frente a «enemigo de enemigos» forma una…",r:["Antítesis","Sinestesia","Elipsis"]},
+c29:{f:"Contraste «no dejó… ni alcanzó… mas hizo», con enumeración.",v:[0,1,3],i:"El mérito está en los hechos, que darán fama, y no en el lujo.",q:"¿Qué palabra marca el paso de las riquezas a las hazañas?",r:["«mas»","«ni»","«y»"]},
+c33:{f:"Personificación: la muerte llama a la puerta como una visitante.",v:[4,5],i:"Tras una vida cumplida llega el momento de morir, sin violencia.",q:"La muerte que llama a la puerta es una…",r:["Personificación","Hipérbole","Antítesis"]},
+c35a:{f:"Metáfora de la muerte como «batalla temerosa».",v:[1,2],i:"Nace la segunda vida: la de la fama, más larga que la del cuerpo.",q:"La «batalla temerosa» que espera don Rodrigo es…",r:["Su propia muerte","La guerra de Granada","El pleito por una herencia"]},
+c35b:{f:"Antítesis y gradación: la fama no es eterna, pero supera a la vida temporal.",v:[1,2,4,5],i:"Jerarquía de las vidas: la fama queda entre la terrenal y la eterna.",q:"¿A qué vida supera la de la fama?",r:["A la temporal","A la eterna","A ninguna"]},
+c36:{f:"Paralelismo: religiosos con oraciones, caballeros con trabajos.",v:[0,1,3,4],i:"La vida eterna se gana según el estamento de cada uno.",q:"La frase de los religiosos y la de los caballeros forman un…",r:["Paralelismo","Oxímoron","Símil"]},
+c37:{f:"Acumulación de «confianza», «fe» y «esperanza», y epíteto de la «vida tercera».",v:[0,1,3,4],i:"La tercera vida, la eterna, se alcanza con fe.",q:"¿Cuál es «esta otra vida tercera»?",r:["La eterna","La de la fama","La terrenal"]},
+c38:{f:"Antítesis entre «querer vivir» y «querer que muera».",v:[3,4,5],i:"Aceptación serena: la voluntad humana se conforma con la divina.",q:"«Querer hombre vivir / cuando Dios quiere que muera» enfrenta…",r:["La voluntad humana y la divina","La fama y la riqueza","La juventud y la vejez"]},
+c40:{f:"Repetición del verbo («dio… dio») y antítesis entre lo perdido y lo que deja.",v:[0,3,4,5],i:"Muerte en paz y consuelo de la memoria.",q:"¿Quién es «quien se la dio»?",r:["Dios","La Muerte","Su hijo Jorge"]}
+};
+const ultima=v=>(v.match(/[a-zñáéíóúüï]+(?=[^a-zñáéíóúüï]*$)/i)||[""])[0].toLowerCase();
+// añade a la estrofa los botones que resaltan cada criterio
+function explica(id,est){
+  const n=N[id],a=A[id],v=n.o.split("|");
+  [...est.children].forEach((s,i)=>{
+    const w=ultima(v[i]),p=v[i].toLowerCase().lastIndexOf(w);
+    s.textContent=v[i].slice(0,p); s.appendChild(h("span","rima r"+(i%3),v[i].slice(p,p+w.length))); s.append(v[i].slice(p+w.length));
+    if(a.v.includes(i))s.classList.add("fig");
+  });
+  const q=[2,5].map(i=>v[i].replace(/[,;.:)»]+$/,""));
+  const comp=[2,5].some(i=>silabas(v[i])===5)?" El de cinco sílabas se admite por compensación.":"";
+  const filas=[["medida","Medida",`8 · 8 · 4, dos veces. Pies quebrados: «${q[0]}» y «${q[1]}».${comp}`],
+    ["rimas","Rima","Consonante abc abc: "+[0,1,2].map(i=>ultima(v[i])+" / "+ultima(v[i+3])).join(", ")+"."],
+    ["figuras","Figuras",a.f],["ideas","Ideas",a.i]];
+  const box=h("div","analisis");box.appendChild(h("p","nota","Por qué es de Manrique. Pulsa un criterio para verlo en los versos."));
+  filas.forEach(([cls,nom,txt])=>{const b=cls==="ideas"?h("div","criterio fijo"):boton("",()=>{const ya=est.classList.contains(cls);
+      est.classList.remove("medida","rimas","figuras","ideas");box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));
+      if(!ya){est.classList.add(cls);b.setAttribute("aria-pressed","true")}},"criterio");
+    if(cls!=="ideas")b.setAttribute("aria-pressed","false");b.appendChild(h("b",null,nom));b.appendChild(h("span",null,txt));box.appendChild(b)});
+  return box;
+}
 // ---- Guion: árbol de escenas ----
 const T=(m,alt)=>({tipo:"habla",m,alt});
 const V=(id,m,opts={})=>({tipo:"verso",id,m,...opts});
@@ -294,7 +350,7 @@ function jorge(cont){
 function muerte(txt){const d=h("div","muerte"),img=h("img","retrato"),t=h("div","parlamento");img.src=RETRATO;img.alt="";t.appendChild(h("span","quien","La Muerte"));const p=h("p");t.appendChild(p);escribir(p,palabras(p,txt),60,clave(txt));d.append(img,t);return d}
 function boton(txt,fn,cls){const b=h("button",cls||"btn",txt);b.type="button";b.onclick=fn;return b}
 function marcador(){
-  $("puntos").textContent=E?E.pts+" / "+E.max:"0 / 0";
+  $("puntos").textContent=E?E.pts+" / "+E.max+(E.extra?" · +"+E.extra+" extra":""):"0 / 0";
   ["v0","v1","v2"].forEach((id,k)=>$(id).classList.toggle("on",!!(E&&E.vidas[k])));
   const p=$("poema");p.innerHTML="";
   if(!E||!E.poema.length){p.appendChild(h("p","vacio","La página está en blanco. Cada respuesta tuya escribirá aquí media copla."));return}
@@ -353,15 +409,32 @@ function verso(v){
   escribir(mia,[...mia.children],450,clave(v.id+tag));
   res.appendChild(jorge(mia));
   res.appendChild(muerte(REACCION[tot===10?"alta":tot>=6?"media":"baja"][v.id.length%3]));
-  const ul=h("ul","rubrica");[["Medida y pie quebrado",3],["Rima",2],["Figuras",3],["Ideas y léxico",2]].forEach(([nom,m],i)=>{
-    const li=h("li");li.appendChild(h("span",null,nom));li.appendChild(h("b",null,p[i]+" de "+m));ul.appendChild(li)});
-  res.appendChild(ul);
-  if(tag!=="o"){res.appendChild(h("p",null,n[tag].w))}
+  if(tag!=="o"){
+    const ul=h("ul","rubrica");[["Medida y pie quebrado",3],["Rima",2],["Figuras",3],["Ideas y léxico",2]].forEach(([nom,m],i)=>{
+      const li=h("li");li.appendChild(h("span",null,nom));li.appendChild(h("b",null,p[i]+" de "+m));ul.appendChild(li)});
+    res.appendChild(ul);res.appendChild(h("p",null,n[tag].w));
+  }
   const puedeEnmendar=tag!=="o"&&f.intentos.length===1;
   if(tag==="o"||!puedeEnmendar){
-    if(tag!=="o"){res.appendChild(h("p","nota","Manrique escribió:"));res.appendChild(estrofa(n.o))}
-    const c=h("div","glosa");c.appendChild(h("span","quien","Glosa a la copla "+n.k));c.appendChild(h("p",null,n.n));res.appendChild(c);
-    res.appendChild(boton("Continuar",()=>{if(v.id in VIDAS)E.vidas[VIDAS[v.id]]=1;avanzar()}));
+    let original=mia;
+    if(tag!=="o"){res.appendChild(h("p","nota","Manrique escribió:"));original=estrofa(n.o);res.appendChild(original)}
+    const sigue=boton("Continuar",()=>{if(v.id in VIDAS)E.vidas[VIDAS[v.id]]=1;avanzar()});
+    const a=A[v.id];
+    // el reto solo tiene sentido si ha reconocido los versos: en otro caso se explica directamente
+    if(tag==="o"&&!f.ver&&f.k===undefined){
+      const c=h("div","glosa");c.appendChild(h("span","quien","Reto opcional: 2 puntos extra"));
+      if(!f.reto){c.appendChild(h("p",null,"¿Te atreves a analizar tus versos antes de ver la explicación?"));
+        const fila=h("div","fila");fila.appendChild(boton("Acepto el reto",()=>{f.reto=baraja([0,1,2]);pintar()},"btn sec"));
+        fila.appendChild(boton("Ver la explicación",()=>{f.ver=true;pintar()},"btn sec"));c.appendChild(fila)}
+      else{c.appendChild(h("p",null,a.q));const g=h("div","ops una");
+        f.reto.forEach(k=>g.appendChild(boton(a.r[k],()=>{f.k=k;if(k===0)E.extra=(E.extra||0)+2;pintar()},"op")));c.appendChild(g)}
+      res.appendChild(c);
+    } else {
+      if(f.k!==undefined)res.appendChild(h("p","veredicto",f.k===0?"Reto superado: 2 puntos extra.":`No era esa. La respuesta es: ${a.r[0]}.`));
+      res.appendChild(explica(v.id,original));
+      const c=h("div","glosa");c.appendChild(h("span","quien","Glosa a la copla "+n.k));c.appendChild(h("p",null,n.n));res.appendChild(c);
+    }
+    res.appendChild(sigue);
   } else {
     const fila=h("div","fila");
     fila.appendChild(boton("Enmendar el verso",()=>{f.enmienda=true;pintar()}));
@@ -391,13 +464,13 @@ function final(){
   const propios=E.poema.filter(x=>x.primera).length;
   raiz.appendChild(h("p","acto","Fin del diálogo"));raiz.appendChild(h("h2",null,grado));
   raiz.appendChild(muerte("Me voy sin ti, don Jorge. Volveré a su hora. Lo que has escrito, eso no sé cómo llevármelo."));
-  raiz.appendChild(h("p",null,`${E.pts} de ${E.max} puntos (${pc} %). Reconociste a la primera ${propios} de ${E.poema.length} sextillas de Manrique.`));
+  raiz.appendChild(h("p",null,`${E.pts} de ${E.max} puntos (${pc} %) y ${E.extra||0} puntos extra. Reconociste a la primera ${propios} de ${E.poema.length} sextillas de Manrique.`));
   if(typeof E.respVidas==="string")raiz.appendChild(h("p","nota",`Al empezar dijiste que un hombre tiene: «${E.respVidas}»`));
   const t=h("div","glosa");t.appendChild(h("span","quien","Las tres vidas"));
   [["Terrenal","«Este mundo es el camino / para el otro». Breve, mudable, igualada por la muerte."],["De la fama","«Otra vida más larga»: el recuerdo de las obras. Mejor que la terrenal, tampoco eterna."],["Eterna","«El vivir que es perdurable»: se gana con fe y obras, según el estado de cada uno."]].forEach(([a,b])=>{const p=h("p");p.appendChild(h("b",null,a+". "));p.append(b);t.appendChild(p)});
   raiz.appendChild(t);
   taller();
-  const rep=()=>`Coplas: diálogo con la Muerte\nAlumno/a: ${$("nombre").value||"(sin nombre)"}\nResultado: ${E.pts}/${E.max} (${pc} %) · ${grado}\nDesde el acto ${E.acto0+1}\nSextillas originales a la primera: ${propios}/${E.poema.length}\nCoplas falladas: ${E.poema.filter(x=>!x.primera).map(x=>N[x.id].k).join(", ")||"ninguna"}\n\nMi sextilla:\n${$("mia").value||"(sin escribir)"}`;
+  const rep=()=>`Coplas: diálogo con la Muerte\nAlumno/a: ${$("nombre").value||"(sin nombre)"}\nResultado: ${E.pts}/${E.max} (${pc} %) · ${grado}\nPuntos extra de los retos opcionales: ${E.extra||0}\nDesde el acto ${E.acto0+1}\nSextillas originales a la primera: ${propios}/${E.poema.length}\nCoplas falladas: ${E.poema.filter(x=>!x.primera).map(x=>N[x.id].k).join(", ")||"ninguna"}\n\nMi sextilla:\n${$("mia").value||"(sin escribir)"}`;
   const lab=h("label",null,"Tu nombre, para entregar el resultado");lab.htmlFor="nombre";const inp=h("input");inp.id="nombre";inp.value=E.nombre;inp.oninput=()=>{E.nombre=inp.value;guardar()};
   const out=h("textarea");out.id="informe";out.readOnly=true;out.rows=10;out.hidden=true;
   raiz.appendChild(lab);raiz.appendChild(inp);
