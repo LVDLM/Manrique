@@ -24,6 +24,10 @@ Cada sextilla vale 10 puntos: medida y pie quebrado (3), rima (2), figuras (3), 
 - El texto de las *Coplas* se ha tomado de [textos.info](https://www.textos.info/jorge-manrique/coplas-por-la-muerte-de-su-padre/pdf), con la copla 40 corregida según la [edición crítica de Foulché-Delbosc](https://www.gutenberg.org/ebooks/49333). Conviene cotejarlo con la edición que use el centro.
 - El progreso se guarda solo en el navegador del alumno. El resultado se entrega con «Copiar mi informe».
 
+## Retrato de la Muerte
+
+Para cambiarlo, guarda la imagen como `src/muerte.jpg` (o `.png`, `.webp`) y vuelve a generar. Usa solo imágenes que tengas derecho a distribuir.
+
 ## Editar
 
 Las fuentes están en `src/`. Tras cambiarlas: `python3 src/build.py`.

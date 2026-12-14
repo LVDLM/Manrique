@@ -31,7 +31,14 @@ aside{background:var(--hoja);border:1px solid var(--linea);padding:16px 18px;min
 @media (min-width:821px){aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);max-height:calc(100vh - 40px);overflow:auto}}
 #poema{display:flex;flex-direction:column;gap:14px;margin-top:10px}
 .hoja .num,.quien,.acto{display:block;font-family:var(--disp);color:var(--rubrica);font-size:1.05rem}
-.muerte{border-top:1px solid var(--linea);padding-top:10px} .muerte p{font-size:1.15rem}
+.muerte{display:flex;gap:16px;align-items:flex-start;border-top:1px solid var(--linea);padding-top:14px}
+.retrato{width:112px;height:140px;object-fit:cover;flex:none}
+.parlamento{position:relative;flex:1;min-width:0;background:var(--hoja);border:1px solid var(--linea);padding:10px 16px}
+.parlamento::before{content:"";position:absolute;left:-7px;top:22px;width:12px;height:12px;background:var(--hoja);border-left:1px solid var(--linea);border-bottom:1px solid var(--linea);transform:rotate(45deg)}
+.muerte p{font-size:1.15rem}
+@media (max-width:520px){.retrato{width:64px;height:80px}.muerte{gap:12px}.parlamento{padding:8px 12px}}
+@media (prefers-reduced-motion:no-preference){.nueva .retrato{animation:llega .6s ease-out}.nueva .parlamento{animation:llega .6s .15s ease-out backwards}}
+@keyframes llega{from{opacity:0;transform:translateY(8px)}}
 .tu{font-style:italic;color:var(--azul);padding-left:2rem}
 .nota,.vacio,.aviso{color:var(--suave);font-size:.95rem} .aviso{display:block;font-style:italic}
 .estrofa{display:flex;flex-direction:column;line-height:1.35} .v.q{padding-left:2.2em}
@@ -59,6 +66,7 @@ input,textarea{font:inherit;background:var(--hoja);color:var(--fg);border:1px so
 <div class="cuerpo"><main id="escena" tabindex="-1"></main><aside><h3>El poema que nace</h3><div id="poema"></div></aside></div>
 </div>
 <script>
+const RETRATO="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTUwIj4KPHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxNTAiIGZpbGw9IiMxZDFhMjIiLz4KPHBhdGggZD0iTTYwIDE0QzM0IDE2IDI2IDQ0IDI4IDcwQzMwIDkwIDE0IDExMiA4IDE1MEgxMTJDMTA2IDExMiA5MCA5MCA5MiA3MEM5NCA0NCA4NiAxNiA2MCAxNFoiIGZpbGw9IiM0YTQ0NTYiLz4KPHBhdGggZD0iTTYwIDI4QzQzIDI5IDM5IDQ3IDQwIDY1QzQyIDg2IDUwIDEwMSA2MCAxMDNDNzAgMTAxIDc4IDg2IDgwIDY1QzgxIDQ3IDc3IDI5IDYwIDI4WiIgZmlsbD0iIzBkMGIxMSIvPgo8cGF0aCBkPSJNNjAgNDBDNDkgNDAgNDUgNDkgNDYgNThDNDYgNjUgNTAgNjggNTEgNzJMNTIgODJRNjAgODcgNjggODJMNjkgNzJDNzAgNjggNzQgNjUgNzQgNThDNzUgNDkgNzEgNDAgNjAgNDBaIiBmaWxsPSIjZTZkZmNhIi8+CjxlbGxpcHNlIGN4PSI1My41MDAiIGN5PSI2MCIgcng9IjQuNjAwIiByeT0iNS4yMDAiIGZpbGw9IiMwZDBiMTEiLz48ZWxsaXBzZSBjeD0iNjYuNTAwIiBjeT0iNjAiIHJ4PSI0LjYwMCIgcnk9IjUuMjAwIiBmaWxsPSIjMGQwYjExIi8+CjxwYXRoIGQ9Ik02MCA2Nkw1Ny41MDAgNzJINjIuNTAwWiIgZmlsbD0iIzBkMGIxMSIvPgo8cGF0aCBkPSJNNTMgNzdINjdNNTYgNzQuNTAwVjgwTTYwIDc0LjUwMFY4MC41MDBNNjQgNzQuNTAwVjgwIiBzdHJva2U9IiMwZDBiMTEiIHN0cm9rZS13aWR0aD0iMS4yMDAiIGZpbGw9Im5vbmUiLz4KPHBhdGggZD0iTTM2IDEwNFE1MCAxMTggNjAgMTE2UTcwIDExOCA4NCAxMDRNNjAgMTE2VjE1ME0zNCAxMjJMMjYgMTUwTTg2IDEyMkw5NCAxNTAiIHN0cm9rZT0iIzFkMWEyMiIgc3Ryb2tlLXdpZHRoPSIyLjUwMCIgZmlsbD0ibm9uZSIvPgo8cmVjdCB4PSIzIiB5PSIzIiB3aWR0aD0iMTE0IiBoZWlnaHQ9IjE0NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOWE3NDEwIiBzdHJva2Utd2lkdGg9IjIiLz4KPC9zdmc+Cg==";
 function silabas(verso){
   const V="aeiouáéíóúü", fuerte="aeoáéóíú";
   const ws=(verso.toLowerCase().replace(/ï/g,"i|").match(/[a-zñáéíóúü|]+/g)||[]);
@@ -264,7 +272,7 @@ function avanzar(){
   if(!E.cola.length && E.i>=ACTOS[E.acto].nodos.length){E.acto++;E.i=0;E.entreacto=true;if(E.acto>=ACTOS.length){E.fin=true;E.entreacto=false}}
   pintar(true);
 }
-function muerte(txt){const d=h("div","muerte");d.appendChild(h("span","quien","La Muerte"));d.appendChild(h("p",null,txt));return d}
+function muerte(txt){const d=h("div","muerte"),img=h("img","retrato"),t=h("div","parlamento");img.src=RETRATO;img.alt="";t.appendChild(h("span","quien","La Muerte"));t.appendChild(h("p",null,txt));d.append(img,t);return d}
 function boton(txt,fn,cls){const b=h("button",cls||"btn",txt);b.type="button";b.onclick=fn;return b}
 function marcador(){
   $("puntos").textContent=E?E.pts+" / "+E.max:"0 / 0";
@@ -283,7 +291,7 @@ function puntosDe(n,tag){
 }
 const suma=a=>a.reduce((x,y)=>x+y,0);
 function pintar(mover){
-  guardar(); raiz.innerHTML=""; marcador();
+  guardar(); raiz.innerHTML=""; marcador(); raiz.classList.toggle("nueva",!!mover);
   if(E.fin){final();}
   else if(E.entreacto){
     const a=ACTOS[E.acto];raiz.appendChild(h("p","acto",a.t));raiz.appendChild(h("h2",null,a.s));raiz.appendChild(h("p","nota",a.c));

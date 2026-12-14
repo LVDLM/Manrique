@@ -26,7 +26,14 @@ aside{background:var(--hoja);border:1px solid var(--linea);padding:16px 18px;min
 @media (min-width:821px){aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);max-height:calc(100vh - 40px);overflow:auto}}
 #poema{display:flex;flex-direction:column;gap:14px;margin-top:10px}
 .hoja .num,.quien,.acto{display:block;font-family:var(--disp);color:var(--rubrica);font-size:1.05rem}
-.muerte{border-top:1px solid var(--linea);padding-top:10px} .muerte p{font-size:1.15rem}
+.muerte{display:flex;gap:16px;align-items:flex-start;border-top:1px solid var(--linea);padding-top:14px}
+.retrato{width:112px;height:140px;object-fit:cover;flex:none}
+.parlamento{position:relative;flex:1;min-width:0;background:var(--hoja);border:1px solid var(--linea);padding:10px 16px}
+.parlamento::before{content:"";position:absolute;left:-7px;top:22px;width:12px;height:12px;background:var(--hoja);border-left:1px solid var(--linea);border-bottom:1px solid var(--linea);transform:rotate(45deg)}
+.muerte p{font-size:1.15rem}
+@media (max-width:520px){.retrato{width:64px;height:80px}.muerte{gap:12px}.parlamento{padding:8px 12px}}
+@media (prefers-reduced-motion:no-preference){.nueva .retrato{animation:llega .6s ease-out}.nueva .parlamento{animation:llega .6s .15s ease-out backwards}}
+@keyframes llega{from{opacity:0;transform:translateY(8px)}}
 .tu{font-style:italic;color:var(--azul);padding-left:2rem}
 .nota,.vacio,.aviso{color:var(--suave);font-size:.95rem} .aviso{display:block;font-style:italic}
 .estrofa{display:flex;flex-direction:column;line-height:1.35} .v.q{padding-left:2.2em}

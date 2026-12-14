@@ -17,7 +17,7 @@ function avanzar(){
   if(!E.cola.length && E.i>=ACTOS[E.acto].nodos.length){E.acto++;E.i=0;E.entreacto=true;if(E.acto>=ACTOS.length){E.fin=true;E.entreacto=false}}
   pintar(true);
 }
-function muerte(txt){const d=h("div","muerte");d.appendChild(h("span","quien","La Muerte"));d.appendChild(h("p",null,txt));return d}
+function muerte(txt){const d=h("div","muerte"),img=h("img","retrato"),t=h("div","parlamento");img.src=RETRATO;img.alt="";t.appendChild(h("span","quien","La Muerte"));t.appendChild(h("p",null,txt));d.append(img,t);return d}
 function boton(txt,fn,cls){const b=h("button",cls||"btn",txt);b.type="button";b.onclick=fn;return b}
 function marcador(){
   $("puntos").textContent=E?E.pts+" / "+E.max:"0 / 0";
@@ -36,7 +36,7 @@ function puntosDe(n,tag){
 }
 const suma=a=>a.reduce((x,y)=>x+y,0);
 function pintar(mover){
-  guardar(); raiz.innerHTML=""; marcador();
+  guardar(); raiz.innerHTML=""; marcador(); raiz.classList.toggle("nueva",!!mover);
   if(E.fin){final();}
   else if(E.entreacto){
     const a=ACTOS[E.acto];raiz.appendChild(h("p","acto",a.t));raiz.appendChild(h("h2",null,a.s));raiz.appendChild(h("p","nota",a.c));
