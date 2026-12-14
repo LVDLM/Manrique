@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Coplas: diálogo con la Muerte</title>
+<meta name="claude:search" content="Juego de diálogo en tres actos sobre las Coplas a la muerte de su padre de Jorge Manrique, para Bachillerato. El alumno encarna a Manrique, conversa con la Muerte y elige sextillas de pie quebrado que van formando el poema, con puntuación y glosas.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Página de códice: diálogo a la izquierda, el poema que nace en el margen derecho */
+:root{--bg:#e8e6dd;--hoja:#f7f6f0;--fg:#1f1b24;--suave:#5d5866;--rubrica:#9b1c23;--azul:#1f3f7a;--oro:#9a7410;--linea:#c3bfb0;
+--disp:"Grenze Gotisch","EB Garamond",serif;--txt:"EB Garamond",Garamond,Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121119;--hoja:#1c1a25;--fg:#e9e5da;--suave:#a7a1b3;--rubrica:#ee7b72;--azul:#8fb0ee;--oro:#d9b351;--linea:#3a3648;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121119;--hoja:#1c1a25;--fg:#e9e5da;--suave:#a7a1b3;--rubrica:#ee7b72;--azul:#8fb0ee;--oro:#d9b351;--linea:#3a3648;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:19px/1.5 var(--txt);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.marco{max-width:1080px;margin:0 auto;display:grid;gap:24px}
+header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between;border-bottom:3px double var(--rubrica);padding-bottom:10px}
+h1,h2,h3{font-family:var(--disp);font-weight:700;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:2.4rem;color:var(--rubrica)} h2{font-size:2.1rem} h3{font-size:1.5rem;color:var(--azul)}
+.estado{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;color:var(--suave)}
+.vida::before{content:"";display:inline-block;width:10px;height:10px;border:1.5px solid var(--oro);transform:rotate(45deg);margin-right:7px}
+.vida.on{color:var(--fg)} .vida.on::before{background:var(--oro)}
+#puntos{font-variant-numeric:tabular-nums;font-weight:600;color:var(--fg)}
+.cuerpo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:24px;align-items:start}
+@media (max-width:820px){.cuerpo{grid-template-columns:minmax(0,1fr)}}
+#escena{display:flex;flex-direction:column;gap:16px;min-width:0;outline:none}
+#escena p{margin:0;max-width:62ch}
+aside{background:var(--hoja);border:1px solid var(--linea);padding:16px 18px;min-width:0}
+@media (min-width:821px){aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);max-height:calc(100vh - 40px);overflow:auto}}
+#poema{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+.hoja .num,.quien,.acto{display:block;font-family:var(--disp);color:var(--rubrica);font-size:1.05rem}
+.muerte{border-top:1px solid var(--linea);padding-top:10px} .muerte p{font-size:1.15rem}
+.tu{font-style:italic;color:var(--azul);padding-left:2rem}
+.nota,.vacio,.aviso{color:var(--suave);font-size:.95rem} .aviso{display:block;font-style:italic}
+.estrofa{display:flex;flex-direction:column;line-height:1.35} .v.q{padding-left:2.2em}
+.estrofa.taller{color:var(--suave);font-style:italic}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:12px} .ops.una{grid-template-columns:1fr}
+button{font:inherit;cursor:pointer}
+.op{background:var(--hoja);color:var(--fg);border:1px solid var(--linea);padding:12px 16px;text-align:left}
+.op:hover:not(:disabled),.op[aria-pressed="true"]{border-color:var(--rubrica);box-shadow:inset 0 0 0 1px var(--rubrica)}
+.op:disabled{cursor:default} .op.bien{border:2px solid var(--azul)} .op.bien::after{content:" ✓ correcta";color:var(--azul)}
+.op.mal::after{content:" ✗ tu respuesta";color:var(--rubrica)}
+.btn{align-self:flex-start;font-family:var(--disp);font-size:1.2rem;background:var(--rubrica);color:var(--hoja);border:0;padding:8px 22px}
+.btn.sec{background:transparent;color:var(--rubrica);border:1px solid var(--rubrica)}
+.link{background:none;border:0;padding:0;color:var(--azul);text-decoration:underline}
+:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+.fila{display:flex;flex-wrap:wrap;gap:12px}
+.juicio,.taller-propio{display:flex;flex-direction:column;gap:12px}
+.rubrica{list-style:none;margin:0;padding:0;max-width:22rem} .rubrica li{display:flex;justify-content:space-between;border-bottom:1px dotted var(--linea);font-variant-numeric:tabular-nums}
+.glosa{background:var(--hoja);border:1px solid var(--linea);padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+input,textarea{font:inherit;background:var(--hoja);color:var(--fg);border:1px solid var(--linea);padding:8px 10px;width:100%;max-width:32rem}
+.cuenta li.ok{color:var(--azul)} .cuenta li.no{color:var(--rubrica)}
+</style>
+<div class="marco">
+<header><h1>Coplas: diálogo con la Muerte</h1>
+<div class="estado"><span class="vida" id="v0">Vida terrenal</span><span class="vida" id="v1">Vida de la fama</span><span class="vida" id="v2">Vida eterna</span><span>Puntos <span id="puntos">0 / 0</span></span></div></header>
+<div class="cuerpo"><main id="escena" tabindex="-1"></main><aside><h3>El poema que nace</h3><div id="poema"></div></aside></div>
+</div>
+<script>
+function silabas(verso){
+  const V="aeiouáéíóúü", fuerte="aeoáéóíú";
+  const ws=(verso.toLowerCase().replace(/ï/g,"i|").match(/[a-zñáéíóúü|]+/g)||[]);
+  if(!ws.length) return 0;
+  let total=0, prevVoc=false, last=null;
+  for(const w0 of ws){
+    let w=w0.replace(/qu(?=[eéií])/g,"k").replace(/gu(?=[eéií])/g,"g").replace(/y(?![aeiouáéíóú])/g,"i");
+    let n=0, idx=[];
+    for(let i=0;i<w.length;i++){
+      if(!V.includes(w[i])) continue;
+      const p=w[i-1];
+      if(i>0 && V.includes(p) && !(fuerte.includes(p)&&fuerte.includes(w[i]))) continue;
+      n++; idx.push(i);
+    }
+    if(!n){n=1;}
+    // la h que viene de f- latina (hacer, hizo, hazaña…) se aspiraba: no hay sinalefa
+    const ini=/^h?[aeiouáéíóú]/.test(w) && !/^h(ie|ue|ac|az|ag|ic|iz|ech|erm)/.test(w);
+    total+=n; if(prevVoc&&ini) total--;
+    prevVoc=V.includes(w[w.length-1]);
+    last={w,n,idx};
+  }
+  const t=tonica(last.w,last.idx);
+  if(last.n===1||t===last.n-1) total++; else if(t<=last.n-3) total--;
+  return total;
+}
+function tonica(w,idx){
+  const n=idx.length;
+  for(let k=0;k<n;k++){ const fin=k+1<n?idx[k+1]:w.length; if(/[áéíóú]/.test(w.slice(idx[k],fin))) return k; }
+  return /[aeiouns]$/.test(w)?Math.max(n-2,0):n-1;
+}
+function rima(verso){
+  const ws=verso.toLowerCase().match(/[a-zñáéíóúüï]+/g); if(!ws) return "";
+  let w=ws[ws.length-1].replace(/ï/g,"i");
+  const idx=[]; const x=w.replace(/qu(?=[eéií])/g,"k").replace(/gu(?=[eéií])/g,"g");
+  for(let i=0;i<x.length;i++){ if("aeiouáéíóúü".includes(x[i]) && !(i>0&&"aeiouáéíóúü".includes(x[i-1]) && !("aeoáéóíú".includes(x[i-1])&&"aeoáéóíú".includes(x[i])))) idx.push(i); }
+  if(!idx.length) return x;
+  const k=tonica(x,idx); let s=idx[k]; const fin=k+1<idx.length?idx[k+1]:x.length;
+  const g=x.slice(s,fin); const m=g.match(/[áéíóúaeo]/); if(m) s+=m.index; else if(/^[iu][iu]/.test(g)) s+=1;
+  return x.slice(s).normalize("NFD").replace(/\p{M}/gu,"");
+}
+// S(id, copla, hablante, original, cercana, lejana, comentario)
+// Variantes: {t: versos, p:[metro/3, rima/2, figuras/3, ideas/2], w: por qué}
+const N = {
+c1a:{k:"1",o:"Recuerde el alma dormida,|avive el seso y despierte|contemplando|cómo se pasa la vida,|cómo se viene la muerte|tan callando;",
+ b:{t:"Conviene a la gente humana|pensar con grave cuidado|en su suerte,|que quien hoy vive mañana|puede quedar sepultado|por la muerte;",p:[3,2,1,1],w:"La forma es correcta, pero es un sermón plano: faltan la exhortación al alma («Recuerde», «avive», «despierte») y el paralelismo «cómo se pasa… / cómo se viene…»."},
+ c:{t:"Despierta ya, alma mía, que estás dormida,|abre pronto los ojos del pensamiento|y mira,|que se te va escapando la dulce vida|y llega sin ruido el fatal momento|de la ira.",p:[0,2,1,1],w:"Los versos pasan de once sílabas y el quebrado se queda en tres o poco más: no hay copla manriqueña. «La ira» y «fatal momento» dramatizan una muerte que en Manrique llega callando."},
+ n:"El exordio exhorta al alma a despertar. «Recordar» significa aquí «volver en sí». La antítesis pasa / viene, en paralelo, presenta el paso del tiempo (tempus fugit) y la muerte silenciosa."},
+c1b:{k:"1",o:"cuán presto se va el placer,|cómo, después de acordado,|da dolor;|cómo, a nuestro parecer,|cualquiera tiempo pasado|fue mejor.",
+ b:{t:"que el gozo dura un instante|y el recuerdo que nos queda|causa pena,|y el ayer, visto delante,|parece de fina seda|y cosa buena.",p:[3,2,1,1],w:"Respeta metro y rima, pero la imagen de la seda es un adorno ajeno y se pierde «a nuestro parecer», que avisa de que el pasado mejor es una ilusión."},
+ c:{t:"que los gustos se terminan rápidamente|y al recordarlos nos ponemos muy tristes|de verdad,|porque todo lo antiguo, según la gente,|era mucho más bonito, como viste|en otra edad.",p:[0,1,0,1],w:"Prosa cortada en líneas: metro roto, rima imperfecta y ningún paralelismo exclamativo."},
+ n:"Cierra la primera copla con la fugacidad del placer. Fíjate en «a nuestro parecer»: Manrique no afirma que el pasado fuera mejor, dice que así nos lo parece."},
+c3a:{k:"3",o:"Nuestras vidas son los ríos|que van a dar en la mar,|que es el morir;|allí van los señoríos|derechos a se acabar|y consumir;",
+ b:{t:"Nuestra vida es breve y vana|y camina sin parar|a su final;|el señor que hoy manda y gana|la habrá también de dejar,|que es mortal;",p:[3,2,0,2],w:"Buena forma y buena idea, pero sin la gran alegoría río–mar no queda nada que ver ni recordar."},
+ c:{t:"Nuestras vidas son los ríos|que bajan de las montañas|hacia el mar profundo y oscuro;|allí van los poderosos|con todas sus riquezas|a desaparecer para siempre.",p:[1,0,2,1],w:"Empieza igual, pero los quebrados se alargan hasta ocho o nueve sílabas y desaparece la rima. «Para siempre» niega además la vida eterna."},
+ n:"La metáfora más célebre del poema: la vida es río y la muerte, mar. A continuación el río se despliega en caudales, medianos y chicos: la muerte iguala a todos."},
+camino:{k:"5",o:"Partimos cuando nacemos,|andamos mientras vivimos,|y llegamos|al tiempo que fenecemos;|así que cuando morimos|descansamos.",
+ b:{t:"Al nacer nos ponen nombre,|luego vamos caminando|con afán,|y al final descansa el hombre,|que los años van pasando|y se van.",p:[3,2,1,1],w:"Conserva el camino, pero cambia la primera persona del plural, que nos incluye a todos, y pierde la gradación partimos – andamos – llegamos."},
+ c:{t:"Nacemos y empezamos a caminar,|vivimos andando por todas partes|sin detenernos,|y cuando morimos por fin, a descansar|de tantos trabajos, penas y males|que padecemos.",p:[0,1,1,1],w:"Versos de once y doce sílabas y rimas solo aproximadas. La idea está, la música no."},
+ n:"La vida como camino (homo viator). Antes ha dicho: «Este mundo es el camino / para el otro, que es morada / sin pesar». La vida terrenal no es la meta, es el viaje."},
+edad:{k:"8",o:"Las mañas y ligereza|y la fuerza corporal|de juventud,|todo se torna graveza|cuando llega al arrabal|de senectud.",
+ b:{t:"Las destrezas y el aliento|y aquel brío sin igual|del que es fuerte|se los lleva todo el viento|cuando asoma en el portal|cruda muerte.",p:[3,2,1,1],w:"Forma correcta, pero salta de la juventud a la muerte. Manrique habla de la vejez y la llama «arrabal de senectud»: las afueras de la vida."},
+ c:{t:"La belleza y el vigor de los muchachos|se marchitan como flores en invierno,|qué tristeza;|ya no quedan ni las fuerzas en los brazos|cuando llega la vejez, ese infierno|que ya empieza.",p:[0,1,1,0],w:"Dodecasílabos, y la vejez como «infierno» contradice la serenidad del poema."},
+ n:"Los bienes del cuerpo se pierden con la edad. «Arrabal de senectud» es una metáfora: la vejez es el barrio por el que se sale de la ciudad de la vida."},
+fortuna:{k:"10",o:"Que bienes son de Fortuna|que revuelven con su rueda|presurosa,|la cual no puede ser una|ni estar estable ni queda|en una cosa.",
+ b:{t:"Que la suerte es muy mudable|y a quien hoy le da tesoro|y alegría,|con mudanza lamentable|le convierte en triste lloro|otro día.",p:[3,2,1,2],w:"Metro, rima e idea son buenos, pero falta la Fortuna personificada con su rueda, emblema medieval que Manrique usa."},
+ c:{t:"Porque las riquezas son de la Fortuna,|que es una señora caprichosa y loca|con su rueda,|nunca se detiene en ninguna persona,|y lo que te ha dado presto te lo quita|y no queda.",p:[0,0,2,1],w:"Aparece la rueda, pero con versos de doce sílabas y sin rima consonante."},
+ n:"La Fortuna, «señora que se muda», hace girar su rueda y sube o baja a los hombres. Por eso las riquezas son bienes prestados."},
+c14:{k:"14",o:"así que no hay cosa fuerte,|que a papas y emperadores|y prelados,|así los trata la muerte|como a los pobres pastores|de ganados.",
+ b:{t:"que nadie escapa a su suerte:|los humildes labradores|y soldados|y el rey rico habrá de verte,|con sus siervos y señores,|igualados.",p:[3,2,1,2],w:"Muy cerca. Pierde la fuerza de la antítesis entre lo más alto (papas, emperadores) y lo más humilde (pastores)."},
+ c:{t:"Porque la muerte no perdona a ninguno,|ni al papa de Roma ni al emperador|ni a los obispos,|se los lleva a todos, uno por uno,|igual que al más humilde y pobre pastor|con sus cabritos.",p:[0,1,1,2],w:"El tema es el de Manrique, pero no hay copla: versos largos y rima rota."},
+ n:"El poder igualador de la muerte, como en las Danzas de la Muerte, aunque aquí sin burla ni sátira. Se abre la galería de quienes fueron grandes."},
+c16:{k:"16",o:"¿Qué se hizo el rey don Juan?|Los infantes de Aragón|¿qué se hicieron?|¿Qué fue de tanto galán,|qué fue de tanta invención|como trajeron?",
+ b:{t:"¿Dónde está el famoso Aquiles?|Héctor, Paris y Jasón,|¿dónde fueron?|¿Dó las lanzas, los astiles|y las naves con que a Ilión|combatieron?",p:[3,2,3,0],w:"Forma y preguntas perfectas, pero Manrique deja a un lado a troyanos y romanos («vengamos a lo de ayer») y pregunta por personas que sus lectores recordaban."},
+ c:{t:"El rey don Juan el Segundo ya murió,|y los infantes de Aragón también|han fallecido,|toda aquella elegancia se terminó,|las fiestas y los trajes, y no hay quien|no esté en olvido.",p:[0,1,0,2],w:"Informa en lugar de preguntar. Sin las interrogaciones retóricas no hay ubi sunt."},
+ n:"Ubi sunt («¿dónde están?»): preguntas retóricas sobre los desaparecidos. El rey es Juan II de Castilla; los infantes de Aragón, sus primos, protagonistas de las luchas de su reinado. «Invención» alude a las galas y divisas ingeniosas de la corte."},
+damas:{k:"17",o:"¿Qué se hicieron las damas,|sus tocados, sus vestidos,|sus olores?|¿Qué se hicieron las llamas|de los fuegos encendidos|de amadores?",
+ b:{t:"Las doncellas tan hermosas|que en la corte se veían|ya pasaron,|como pasan frescas rosas,|y las galas que lucían|se acabaron.",p:[3,2,1,2],w:"El símil de las rosas es correcto, pero afirma en vez de preguntar y se pierde la anáfora «¿Qué se hicieron…?»."},
+ c:{t:"Las damas, con sus peinados y perfumes,|¿dónde estarán ahora, tan elegantes?|Nadie sabe.|El amor, como una vela, se consume,|y ya no quedan poetas ni amantes|ni quien cante.",p:[0,1,1,1],w:"Endecasílabos y dodecasílabos, con rimas aproximadas."},
+ n:"Anáfora y enumeración sensorial: tocados, vestidos, olores. Las «llamas» son metáfora del amor cortés que celebraba la poesía de cancionero."},
+tesoros:{k:"19",o:"los jaeces, los caballos|de sus gentes y atavíos|tan sobrados,|¿dónde iremos a buscallos?|¿qué fueron sino rocíos|de los prados?",
+ b:{t:"las coronas, los joyeles,|los palacios tan dorados|y los paños,|los halcones, los lebreles,|se perdieron, olvidados,|con los años.",p:[3,2,1,2],w:"Buena enumeración, sin la pregunta ni la imagen del rocío, que dura una sola mañana."},
+ c:{t:"los caballos con sus lujosos adornos|y la ropa tan cara de sus sirvientes,|¿dónde están?|Se han ido todos y no tienen retorno,|como el agua que se escapa de las fuentes|y se van.",p:[0,1,1,1],w:"Metro roto. La comparación con el agua es posible, pero no tiene la concisión de «rocíos de los prados»."},
+ n:"Habla de las riquezas de Enrique IV. «Buscallos» es la forma antigua de «buscarlos». El rocío es metáfora de lo que se evapora."},
+condestable:{k:"21",o:"Sus infinitos tesoros,|sus villas y sus lugares,|su mandar,|¿qué le fueron sino lloros?|¿Qué fueron sino pesares|al dejar?",
+ b:{t:"El gran poder que tenía,|sus castillos y su tienda|sin medida,|no le dieron alegría|cuando no halló quien defienda|la su vida.",p:[3,2,1,2],w:"Respeta la copla y usa un giro antiguo, «la su vida», pero narra en vez de preguntar."},
+ c:{t:"Tenía muchísimo oro y muchas tierras|y mandaba sobre toda Castilla|como un rey,|pero todo lo perdió sin haber guerra,|degollado en la plaza de una villa|por la ley.",p:[0,1,0,1],w:"Cuenta la historia como una crónica en prosa."},
+ n:"El condestable Álvaro de Luna, valido de Juan II, ejecutado en 1453. Sus bienes solo le sirvieron para sufrir al perderlos."},
+c24:{k:"24",o:"la cava honda, chapada,|o cualquier otro reparo,|¿qué aprovecha?|que si tú vienes airada,|todo lo pasas de claro|con tu flecha.",
+ b:{t:"ni la torre bien murada|ni el escudo ni el amparo|más seguro|te detienen, pues tu espada|rompe, sin ningún reparo,|todo muro.",p:[3,2,2,2],w:"Excelente imitación, con apóstrofe a la muerte. Falta la pregunta retórica, y el arma de Manrique es la flecha."},
+ c:{t:"ni los fosos, por muy profundos que sean,|pueden detener a la muerte cuando llega|muy enfadada,|porque con su flecha atraviesa lo que quiera|y no hay castillo ni muralla que la venza,|no sirve nada.",p:[0,0,1,1],w:"Versos larguísimos, sin rima, y se deja de hablar a la Muerte de tú."},
+ n:"Apóstrofe: el poeta interpela directamente a la Muerte. La «cava chapada» es el foso reforzado. Ninguna defensa militar detiene su flecha."},
+c26:{k:"26",o:"Amigo de sus amigos,|¡qué señor para criados|y parientes!|¡Qué enemigo de enemigos!|¡Qué maestro de esforzados|y valientes!",
+ b:{t:"Fue mi padre buen amigo,|por vasallos estimado|y pariente,|y en la guerra el enemigo|siempre lo encontró esforzado|y valiente.",p:[3,2,0,2],w:"Correcto y sentido, pero sin las exclamaciones ni los juegos «amigo de sus amigos», «enemigo de enemigos»."},
+ c:{t:"Mi padre fue el mejor hombre del mundo,|lo quería muchísimo toda la gente|que lo conocía,|su valor era grandísimo y profundo,|y a los enemigos siempre les hacía frente|con valentía.",p:[0,1,0,1],w:"Elogio sin medida ni figuras. Manrique evita alabar así: «no cumple que los alabe, pues los vieron»."},
+ n:"Comienza el panegírico de don Rodrigo, maestre de Santiago. Exclamaciones, anáfora y paralelismo construyen el retrato del caballero ejemplar."},
+c29:{k:"29",o:"No dejó grandes tesoros,|ni alcanzó muchas riquezas|ni vajillas;|mas hizo guerra a los moros,|ganando sus fortalezas|y sus villas;",
+ b:{t:"Nunca quiso plata ni oro|ni soñó con la grandeza|ni el dinero;|fue su fama su tesoro,|y su escudo, la nobleza|de guerrero.",p:[3,2,2,1],w:"Bien medido y con una bella metáfora, pero idealiza en abstracto. Manrique nombra hechos: guerra, fortalezas, villas."},
+ c:{t:"No acumuló riquezas ni grandes palacios,|porque prefería luchar contra los moros|en Granada,|y fue ganando sus castillos muy despacio,|que valen mucho más que todos los tesoros|y que nada.",p:[0,1,0,1],w:"Metro roto y explicación de más."},
+ n:"Don Rodrigo contrasta con los grandes anteriores: su mérito no está en el lujo, sino en sus hechos. De esos hechos nacerá su fama."},
+c33:{k:"33",o:"después de tanta hazaña|a que no puede bastar|cuenta cierta,|en la su villa de Ocaña|vino la muerte a llamar|a su puerta,",
+ b:{t:"cuando ya, tras la campaña,|descansaba de lidiar|en su villa,|quiso la muerte, en Ocaña,|con silencio ir a llamar|sin mancilla.",p:[3,2,1,1],w:"Forma correcta, pero «sin mancilla» está por la rima y falta la imagen sencilla y solemne de la puerta."},
+ c:{t:"después de muchísimas batallas ganadas|y de haber servido fielmente a su rey|durante años,|la muerte llamó a las puertas de su casa|en Ocaña, porque esa es la dura ley,|sin engaños.",p:[0,1,1,1],w:"Versos de doce sílabas y tono de informe."},
+ n:"La Muerte personificada llama a la puerta, como una visitante cortés. Don Rodrigo murió en Ocaña en 1476."},
+c35a:{k:"35",o:"«No se os haga tan amarga|la batalla temerosa|que esperáis,|pues otra vida más larga|de la fama glorïosa|acá dejáis,",
+ b:{t:"«No temáis, noble guerrero,|esta prueba postrimera|y forzosa,|que dejáis al mundo entero|una fama verdadera|y gloriosa.",p:[3,2,1,1],w:"Suena bien, pero llama «verdadera» a la fama, justo lo que la Muerte va a negar. Falta la idea de «otra vida más larga»."},
+ c:{t:"«No tengáis miedo de morir, don Rodrigo,|porque vuestro nombre va a ser recordado|por la historia,|todos van a hablar de vos, yo os lo digo,|y así viviréis aunque estéis enterrado|en la memoria.",p:[0,1,0,1],w:"Lenguaje llano y moderno, sin la imagen de la «batalla temerosa»."},
+ n:"Aquí surge la SEGUNDA VIDA: la de la fama, «más larga» que la del cuerpo. La diéresis en «glorïosa» separa la i y la o para completar el verso."},
+c35b:{k:"35",o:"aunque esta vida de honor|tampoco no es eternal|ni verdadera;|mas, con todo, es muy mejor|que la otra temporal|perecedera.",
+ b:{t:"y esa vida de la fama|durará por siempre entera|sin morir,|pues quien noble se proclama|logra así la verdadera|al partir.",p:[3,2,0,0],w:"Cuidado: la forma es correcta, pero invierte el sentido. Para Manrique la fama NO es eterna ni verdadera."},
+ c:{t:"Pero la fama tampoco dura siempre,|porque la gente se olvida de las cosas|con el tiempo,|aunque es mejor que la vida del presente,|que se marchita lo mismo que las rosas|con el viento.",p:[0,1,1,2],w:"La idea es exacta, la forma no es la de Manrique."},
+ n:"Jerarquía: la fama vale más que la vida terrenal, pero tampoco es eterna. Queda algo más alto."},
+c36:{k:"36",o:"mas los buenos religiosos|gánanlo con oraciones|y con lloros;|los caballeros famosos,|con trabajos y aflicciones|contra moros.",
+ b:{t:"lo consiguen los devotos|con ayunos y plegarias|cada día,|y quien cumple bien sus votos|entre penas solitarias|y agonía.",p:[3,2,1,1],w:"Olvida a los caballeros. Sin ellos no se entiende cómo puede salvarse don Rodrigo."},
+ c:{t:"La vida eterna se la ganan los frailes|rezando y llorando en sus monasterios|todo el día,|y los soldados, sin fiestas y sin bailes,|luchando contra moros con gesto serio|y valentía.",p:[0,1,0,2],w:"La idea estamental está, pero no el metro ni el paralelismo."},
+ n:"«El vivir que es perdurable» se gana según el estado de cada uno: el religioso rezando, el caballero combatiendo. Es la mentalidad estamental de la época, ligada a la guerra contra el reino de Granada."},
+c37:{k:"37",o:"y con esta confianza|y con la fe tan entera|que tenéis,|partid con buena esperanza,|que esta otra vida tercera|ganaréis.»",
+ b:{t:"y así, libre de temores|y dejando ya la tierra|y su ruido,|recibid grandes honores|por la sangre que en la guerra|se ha vertido.»",p:[3,2,1,0],w:"Promete honores, que son cosa de la fama. Desaparecen la fe, la esperanza y la tercera vida."},
+ c:{t:"así que marchaos tranquilo y confiado,|porque con la fe tan grande que tenéis|en el Señor,|por todo lo bueno que habéis realizado,|la vida eterna sin duda ganaréis,|que es la mejor.»",p:[0,1,0,2],w:"Dice lo mismo sin medida ni concisión."},
+ n:"La TERCERA VIDA: la eterna. Terrenal, fama y eterna forman una escala, y la Muerte es el paso de una a otra."},
+c38:{k:"38",o:"y consiento en mi morir|con voluntad placentera,|clara y pura,|que querer hombre vivir|cuando Dios quiere que muera|es locura.",
+ b:{t:"y me voy, aunque me pesa,|pues no puedo resistir|tu poder,|que la muerte nunca cesa|y forzoso es el partir|sin volver.",p:[3,2,1,0],w:"Es resignación a la fuerza. Don Rodrigo acepta con voluntad «placentera» porque su querer coincide con el de Dios."},
+ c:{t:"por eso acepto morirme muy contento,|con el alma muy tranquila y preparada|para el viaje,|porque intentar seguir vivo es un mal intento|si Dios ha decidido ya mi llegada|al paisaje.",p:[0,1,0,1],w:"Metro desbordado y final sin sentido, puesto solo para rimar."},
+ n:"Responde don Rodrigo. Es el ideal del buen morir: aceptación serena y conforme con la voluntad divina."},
+c40:{k:"40",o:"dio el alma a quien se la dio|(el cual la ponga en el cielo|en su gloria),|que aunque la vida perdió,|dejónos harto consuelo|su memoria.",
+ b:{t:"entregó el alma al Señor|y dejó en la tierra un duelo|muy profundo;|fue tan grande su valor|que lo llora todo el suelo,|todo el mundo.",p:[3,2,1,0],w:"Termina en llanto. Manrique cierra con consuelo: la memoria del padre."},
+ c:{t:"Y así murió, entregando su alma al cielo,|rodeado de su querida familia|y servidores,|y aunque se fue, nos queda como consuelo|recordarlo en las noches de vigilia|con honores.",p:[0,1,0,2],w:"Recoge el consuelo, pero sin la copla ni el juego «dio… a quien se la dio»."},
+ n:"Final en calma. Las tres vidas quedan reunidas: perdió la terrenal, se le desea la eterna y nos deja la fama en la memoria."}
+};
+// ---- Guion: árbol de escenas ----
+const T=(m,alt)=>({tipo:"habla",m,alt});
+const V=(id,m,opts={})=>({tipo:"verso",id,m,...opts});
+const ACTOS=[
+{t:"Acto primero",s:"La vida que pasa",c:"Coplas 1 a 13",nodos:[
+ T("Buenas noches, don Jorge. Velas solo, con la pluma en la mano y tu padre en el pensamiento. No temas, que hoy no vengo por ti. Vengo a conversar."),
+ {tipo:"eleccion",m:"Dime primero qué buscas al escribir.",ops:[
+  ["Quiero llorar a mi padre hasta que se me acaben las palabras.","Llorar es justo. Mas un llanto se apaga, y yo te he de pedir algo que dure. Antes de hablar de él, habla de todos."],
+  ["Quiero que quien me lea despierte y vea cómo vive.","Entonces no empieces por tu padre. Empieza por quien te escucha, que anda dormido."],
+  ["Quiero vencerte, Muerte, con mis versos.","Muchos lo han intentado con espadas. Prueba con la pluma, y veremos qué parte de ti se me escapa."]]},
+ {tipo:"eleccion",clave:"respVidas",m:"Y otra pregunta, que guardaré para más tarde. ¿Cuántas vidas tiene un hombre?",ops:[
+  ["Una sola, y tú la acabas.","Eso crees esta noche. Volveremos sobre ello."],
+  ["Dos: la del cuerpo y la del alma.","Te dejas una, y es la que te ha puesto la pluma en la mano."],
+  ["Tres.","Lo dices pronto. Habrá que ver si sabes nombrarlas."]]},
+ V("c1a","Llama, pues, al que duerme. ¿Cómo lo despiertas?"),
+ V("c1b","Ya abre los ojos. ¿Y qué le dirás de los gozos que recuerda?"),
+ V("c3a","Hablas del tiempo, pero a mí aún no me has nombrado. Muéstrame con una imagen adónde va todo eso que pasa."),
+ {tipo:"ruta",m:"Río y mar. Bien. ¿Por dónde quieres seguir? Elige dos sendas, en el orden que gustes.",n:2,ops:[
+  ["El viaje de la vida",V("camino","Si la vida es agua que corre, el hombre es caminante. Cuenta su jornada entera.")],
+  ["La edad que todo lo gasta",V("edad","Mira tus manos a la luz de la vela. ¿Qué hace el tiempo con la fuerza de los mozos?")],
+  ["La Fortuna y su rueda",V("fortuna","Los hombres se fían de sus haciendas como si fueran firmes. Desengáñalos.")]]},
+ {tipo:"reto",m:"Antes de seguir, enséñame que conoces tu propio molde. ¿Cómo está hecha cada mitad de tu copla?",ops:["Dos octosílabos y un tetrasílabo, dos veces, con rima abc abc","Cuatro octosílabos con rima abab","Endecasílabos y heptasílabos con rima libre"],ok:0,
+  n:"Es la sextilla de pie quebrado o copla manriqueña: 8a 8b 4c 8a 8b 4c. Cada copla une dos sextillas (abc abc def def). El pie quebrado, a veces de cinco sílabas por compensación, frena el verso como un toque de campana."}
+]},
+{t:"Acto segundo",s:"Los que fueron",c:"Coplas 14 a 29",nodos:[
+ T("Has hablado de todos los hombres. Ahora dame nombres. Yo los recuerdo uno por uno."),
+ V("c14","Dirás que a los grandes los trato con más miramiento."),
+ V("c16","Deja a los antiguos, que nadie de tu tiempo los vio. Pregúntame por los de ayer."),
+ {tipo:"ruta",m:"Preguntas y preguntas, y yo callo. ¿Por qué más quieres preguntar? Elige dos.",n:2,ops:[
+  ["Las damas y las fiestas",V("damas","Hubo en aquella corte música, danza y amores. Llámalos.")],
+  ["Las riquezas del rey Enrique",V("tesoros","Don Enrique tuvo vajillas, monedas y caballos. ¿Dónde están?")],
+  ["El poderoso condestable",V("condestable","Acuérdate de don Álvaro, que mandó más que nadie y acabó en el cadalso.")]]},
+ V("c24","Quedan los castillos. ¿No dirás que también contra mí hay murallas?"),
+ {tipo:"eleccion",m:"Reyes, galas, torres: todo lo he llevado. Entonces, don Jorge, ¿no queda nada?",ops:[
+  ["Nada. Todo es humo.","Si así fuera, romperías esos pliegos. Y no los rompes. Háblame de él."],
+  ["Queda lo que un hombre hizo, mientras haya quien lo cuente.","Ahora nombras la segunda vida sin saberlo. Háblame de él."],
+  ["Quedan sus riquezas y sus títulos.","¿Los mismos que acabas de ver deshacerse como rocío? Mira mejor. Háblame de él."]]},
+ V("c26","¿Quién fue don Rodrigo para los suyos y para sus contrarios?"),
+ V("c29","¿Y en qué se distingue de aquellos señores cargados de oro?"),
+ {tipo:"reto",m:"Muchas veces me has preguntado «¿qué se hicieron?». Los doctos tienen un nombre para ese modo de preguntar.",ops:["Ubi sunt","Carpe diem","Locus amoenus"],ok:0,
+  n:"Ubi sunt: preguntar dónde están los que ya no están. No invita a gozar el momento (carpe diem) ni describe un paraje ameno (locus amoenus)."}
+]},
+{t:"Acto tercero",s:"En Ocaña",c:"Coplas 33 a 40",nodos:[
+ T("Yo estuve con él, y tú lo sabes. Te contaré cómo fue y tú lo pondrás en coplas. No fui como me pintan en las danzas, riendo y arrastrando a la gente. A tu padre le hablé con cortesía."),
+ V("c33","Empieza por mi llegada. ¿Cómo la contarás?"),
+ V("c35a","Le dije que no le amargara la última batalla, porque algo suyo iba a quedar aquí. Pon mis palabras."),
+ V("c35b","Pero no quise engañarlo sobre lo que vale eso que queda."),
+ V("c36","Él quiso saber cómo se gana la vida que no acaba."),
+ V("c37","Y entonces le di esperanza."),
+ V("c38","Ahora deja hablar a tu padre. ¿Cómo me respondió?"),
+ V("c40","Termina tú, que eres su hijo. ¿Cómo se fue, y qué os dejó?"),
+ {tipo:"reto",m:"Antes de irme, don Jorge: ordena las tres vidas, de la que menos vale a la que más.",ops:["Terrenal, de la fama, eterna","De la fama, terrenal, eterna","Terrenal, eterna, de la fama"],ok:0,
+  n:"La terrenal es perecedera; la de la fama es «más larga» y «muy mejor», pero «tampoco no es eternal»; la eterna es «el vivir que es perdurable»."}
+]}];
+const VIDAS={c3a:0,camino:0,edad:0,c1b:0,c35a:1,c35b:1,c29:1,c36:2,c37:2};
+const REACCION={alta:["Eso no lo inventas: eso quedará.","Callo y escucho. Así suena tu voz.","Ni yo podría borrar esos versos."],
+ media:["Suena bien, pero otro pudo escribirlo. Aún no eres tú.","La medida está; le falta el nervio.","Casi. Compara y verás dónde flaquea."],
+ baja:["Tu verso cojea, don Jorge.","Eso se lo lleva el viento antes que yo.","Así no despiertas a nadie."]};
+// ---- Motor ----
+const $=id=>document.getElementById(id);
+const KEY="coplas-manrique-v1";
+let E=null, raiz=$("escena");
+function nuevo(acto){return{acto0:acto,acto,i:0,cola:[],rutas:null,pts:0,max:0,poema:[],vidas:[0,0,0],fase:null,fin:false,nombre:""}}
+function guardar(){try{localStorage.setItem(KEY,JSON.stringify(E))}catch(e){}}
+function leer(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.poema?s:null}catch(e){return null}}
+const h=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+function estrofa(t,cls){const d=h("div","estrofa "+(cls||""));t.split("|").forEach((v,i)=>d.appendChild(h("span",i%3===2?"v q":"v",v)));return d}
+function baraja(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function nodo(){return E.cola.length?buscar(E.cola[0]):ACTOS[E.acto].nodos[E.i]}
+function buscar(ref){return ACTOS[ref[0]].nodos[ref[1]].ops[ref[2]][1]}
+function avanzar(){
+  E.fase=null;
+  if(E.cola.length){E.cola.shift(); if(!E.cola.length)E.i++}
+  else E.i++;
+  if(!E.cola.length && E.i>=ACTOS[E.acto].nodos.length){E.acto++;E.i=0;E.entreacto=true;if(E.acto>=ACTOS.length){E.fin=true;E.entreacto=false}}
+  pintar(true);
+}
+function muerte(txt){const d=h("div","muerte");d.appendChild(h("span","quien","La Muerte"));d.appendChild(h("p",null,txt));return d}
+function boton(txt,fn,cls){const b=h("button",cls||"btn",txt);b.type="button";b.onclick=fn;return b}
+function marcador(){
+  $("puntos").textContent=E?E.pts+" / "+E.max:"0 / 0";
+  ["v0","v1","v2"].forEach((id,k)=>$(id).classList.toggle("on",!!(E&&E.vidas[k])));
+  const p=$("poema");p.innerHTML="";
+  if(!E||!E.poema.length){p.appendChild(h("p","vacio","La página está en blanco. Cada respuesta tuya escribirá aquí media copla."));return}
+  E.poema.forEach(x=>{const n=N[x.id];const w=h("div","hoja");w.appendChild(h("span","num","Copla "+n.k));
+    const t=x.tag==="o"?n.o:n[x.tag].t;w.appendChild(estrofa(t,x.tag==="o"?"":"taller"));
+    if(x.tag!=="o")w.appendChild(h("span","aviso","Verso de taller, no es de Manrique"));p.appendChild(w)});
+}
+function puntosDe(n,tag){
+  if(tag==="o")return[3,2,3,2];
+  const p=n[tag].p.slice(); const v=n[tag].t.split("|");
+  p[1]=[0,1,2].every(i=>rima(v[i])===rima(v[i+3]))?2:Math.min(p[1],1);
+  return p;
+}
+const suma=a=>a.reduce((x,y)=>x+y,0);
+function pintar(mover){
+  guardar(); raiz.innerHTML=""; marcador();
+  if(E.fin){final();}
+  else if(E.entreacto){
+    const a=ACTOS[E.acto];raiz.appendChild(h("p","acto",a.t));raiz.appendChild(h("h2",null,a.s));raiz.appendChild(h("p","nota",a.c));
+    raiz.appendChild(boton("Seguir",()=>{E.entreacto=false;pintar(true)}));
+  } else {
+    const a=ACTOS[E.acto];raiz.appendChild(h("p","acto",a.t+" · "+a.s));
+    ({habla,eleccion,ruta,verso,reto})[nodo().tipo](nodo());
+  }
+  if(mover){$("escena").scrollIntoView({block:"start"});$("escena").focus({preventScroll:true})}
+}
+function habla(n){raiz.appendChild(muerte(n.m));raiz.appendChild(boton("Responderle",avanzar))}
+function eleccion(n){
+  raiz.appendChild(muerte(n.m));
+  if(E.fase){raiz.appendChild(h("p","tu",n.ops[E.fase.k][0]));raiz.appendChild(muerte(n.ops[E.fase.k][1]));raiz.appendChild(boton("Continuar",avanzar));return}
+  const g=h("div","ops una");n.ops.forEach((o,k)=>g.appendChild(boton(o[0],()=>{E.fase={k};if(n.clave)E[n.clave]=o[0];pintar()},"op")));raiz.appendChild(g);
+}
+function ruta(n){
+  E.rutas=E.rutas||[];
+  raiz.appendChild(muerte(n.m));
+  const g=h("div","ops una");
+  n.ops.forEach((o,k)=>{const pos=E.rutas.indexOf(k);const b=boton((pos>=0?(pos+1)+". ":"")+o[0],()=>{
+     if(pos>=0)E.rutas.splice(pos,1);else E.rutas.push(k);
+     if(E.rutas.length===n.n){const i=E.i;E.cola=E.rutas.map(r=>[E.acto,i,r]);E.rutas=null;pintar(true)}else pintar()},"op");
+     b.setAttribute("aria-pressed",pos>=0);g.appendChild(b)});
+  raiz.appendChild(g);
+}
+function verso(v){
+  const n=N[v.id]; raiz.appendChild(muerte(v.m));
+  if(!E.fase){E.fase={orden:baraja(["o","b","c"]),intentos:[]};E.max+=10;marcador();guardar()}
+  const f=E.fase, ult=f.intentos[f.intentos.length-1];
+  if(!ult || f.enmienda){
+    raiz.appendChild(h("p","nota",f.enmienda?"Enmienda tu verso. Si aciertas, recuperas la mitad de lo perdido.":"¿Con qué versos respondes? Fíjate en la medida, la rima, las figuras y las ideas."));
+    const g=h("div","ops");
+    f.orden.filter(t=>!f.intentos.includes(t)).forEach(t=>{const b=boton("",()=>elegir(v.id,t),"op verso");b.appendChild(estrofa(t==="o"?n.o:n[t].t));g.appendChild(b)});
+    raiz.appendChild(g);return;
+  }
+  const tag=ult, p=puntosDe(n,tag), tot=suma(p);
+  const res=h("div","juicio");
+  res.appendChild(muerte(REACCION[tot===10?"alta":tot>=6?"media":"baja"][v.id.length%3]));
+  res.appendChild(estrofa(tag==="o"?n.o:n[tag].t,tag==="o"?"":"taller"));
+  const ul=h("ul","rubrica");[["Medida y pie quebrado",3],["Rima",2],["Figuras",3],["Ideas y léxico",2]].forEach(([nom,m],i)=>{
+    const li=h("li");li.appendChild(h("span",null,nom));li.appendChild(h("b",null,p[i]+" de "+m));ul.appendChild(li)});
+  res.appendChild(ul);
+  if(tag!=="o"){res.appendChild(h("p",null,n[tag].w))}
+  const puedeEnmendar=tag!=="o"&&f.intentos.length===1;
+  if(tag==="o"||!puedeEnmendar){
+    if(tag!=="o"){res.appendChild(h("p","nota","Manrique escribió:"));res.appendChild(estrofa(n.o))}
+    const c=h("div","glosa");c.appendChild(h("span","quien","Glosa a la copla "+n.k));c.appendChild(h("p",null,n.n));res.appendChild(c);
+    res.appendChild(boton("Continuar",()=>{if(v.id in VIDAS)E.vidas[VIDAS[v.id]]=1;avanzar()}));
+  } else {
+    const fila=h("div","fila");
+    fila.appendChild(boton("Enmendar el verso",()=>{f.enmienda=true;pintar()}));
+    fila.appendChild(boton("Dejarlo así y ver el original",()=>{f.intentos.push(tag);pintar()},"btn sec"));
+    res.appendChild(fila);
+  }
+  raiz.appendChild(res);
+}
+function elegir(id,t){
+  const n=N[id], f=E.fase, tot=suma(puntosDe(n,t));
+  if(!f.intentos.length){E.pts+=tot;f.primero=tot;E.poema.push({id,tag:t,primera:tot===10})}
+  else { if(tot>f.primero)E.pts+=Math.ceil((tot-f.primero)/2); const x=E.poema[E.poema.length-1]; if(tot>f.primero)x.tag=t }
+  f.intentos.push(t);f.enmienda=false;pintar();
+}
+function reto(n){
+  raiz.appendChild(muerte(n.m));
+  if(!E.fase){E.fase={orden:baraja([0,1,2]),k:null};E.max+=5;marcador();guardar()}
+  const f=E.fase;const g=h("div","ops una");
+  f.orden.forEach(k=>{const b=boton(n.ops[k],()=>{f.k=k;if(k===n.ok)E.pts+=5;pintar()},"op");
+    if(f.k!==null){b.disabled=true;if(k===n.ok)b.classList.add("bien");else if(k===f.k)b.classList.add("mal")}g.appendChild(b)});
+  raiz.appendChild(g);
+  if(f.k!==null){const c=h("div","glosa");c.appendChild(h("span","quien",f.k===n.ok?"Acertaste: 5 puntos":"No era esa"));c.appendChild(h("p",null,n.n));raiz.appendChild(c);raiz.appendChild(boton("Continuar",avanzar))}
+}
+function final(){
+  const pc=E.max?Math.round(100*E.pts/E.max):0;
+  const grado=pc>=90?"Heredero de los Manrique":pc>=75?"Trovador de cancionero":pc>=55?"Aprendiz de la glosa":"Alma todavía dormida";
+  const propios=E.poema.filter(x=>x.primera).length;
+  raiz.appendChild(h("p","acto","Fin del diálogo"));raiz.appendChild(h("h2",null,grado));
+  raiz.appendChild(muerte("Me voy sin ti, don Jorge. Volveré a su hora. Lo que has escrito, eso no sé cómo llevármelo."));
+  raiz.appendChild(h("p",null,`${E.pts} de ${E.max} puntos (${pc} %). Reconociste a la primera ${propios} de ${E.poema.length} sextillas de Manrique.`));
+  if(typeof E.respVidas==="string")raiz.appendChild(h("p","nota",`Al empezar dijiste que un hombre tiene: «${E.respVidas}»`));
+  const t=h("div","glosa");t.appendChild(h("span","quien","Las tres vidas"));
+  [["Terrenal","«Este mundo es el camino / para el otro». Breve, mudable, igualada por la muerte."],["De la fama","«Otra vida más larga»: el recuerdo de las obras. Mejor que la terrenal, tampoco eterna."],["Eterna","«El vivir que es perdurable»: se gana con fe y obras, según el estado de cada uno."]].forEach(([a,b])=>{const p=h("p");p.appendChild(h("b",null,a+". "));p.append(b);t.appendChild(p)});
+  raiz.appendChild(t);
+  taller();
+  const rep=()=>`Coplas: diálogo con la Muerte\nAlumno/a: ${$("nombre").value||"(sin nombre)"}\nResultado: ${E.pts}/${E.max} (${pc} %) · ${grado}\nDesde el acto ${E.acto0+1}\nSextillas originales a la primera: ${propios}/${E.poema.length}\nCoplas falladas: ${E.poema.filter(x=>!x.primera).map(x=>N[x.id].k).join(", ")||"ninguna"}\n\nMi sextilla:\n${$("mia").value||"(sin escribir)"}`;
+  const lab=h("label",null,"Tu nombre, para entregar el resultado");lab.htmlFor="nombre";const inp=h("input");inp.id="nombre";inp.value=E.nombre;inp.oninput=()=>{E.nombre=inp.value;guardar()};
+  const out=h("textarea");out.id="informe";out.readOnly=true;out.rows=10;out.hidden=true;
+  raiz.appendChild(lab);raiz.appendChild(inp);
+  const msg=h("p","nota");
+  raiz.appendChild(boton("Copiar mi informe",()=>{out.value=rep();out.hidden=false;const falla=()=>{out.select();msg.textContent="Selecciona el texto y cópialo."};
+    try{navigator.clipboard.writeText(out.value).then(()=>msg.textContent="Informe copiado.",falla)}catch(e){falla()}}));
+  raiz.appendChild(msg);raiz.appendChild(out);
+  raiz.appendChild(boton("Empezar de nuevo",inicio,"btn sec"));
+}
+function taller(){
+  const s=h("section","taller-propio");s.appendChild(h("h3",null,"Ahora, tu sextilla"));
+  s.appendChild(h("p","nota","Responde tú a la Muerte: seis versos, 8a 8b 4c 8a 8b 4c. La cuenta es orientativa (no detecta todos los hiatos ni diéresis) y no puntúa."));
+  const l=h("label",null,"Tus seis versos, uno por línea");l.htmlFor="mia";const ta=h("textarea");ta.id="mia";ta.rows=6;ta.value=E.mia||"";const o=h("ol","cuenta");
+  const upd=()=>{E.mia=ta.value;guardar();o.innerHTML="";const v=ta.value.split("\n").filter(x=>x.trim()).slice(0,6);
+    v.forEach((x,i)=>{const n=silabas(x),q=i%3===2,ok=q?n===4||n===5:n===8;let t=`${n} sílabas ${ok?"✓":q?"(se esperan 4)":"(se esperan 8)"}`;
+      if(i>=3)t+=rima(x)===rima(v[i-3])?` · rima con el verso ${i-2} ✓`:` · no rima con el verso ${i-2}`;o.appendChild(h("li",ok?"ok":"no",t))})};
+  ta.oninput=upd;s.appendChild(l);s.appendChild(ta);s.appendChild(o);raiz.appendChild(s);upd();
+}
+function empezar(a){E=nuevo(a);E.entreacto=true;pintar(true)}
+function inicio(){
+  const g=leer();E=null;raiz.innerHTML="";marcador();
+  raiz.appendChild(h("p",null,"Ocaña, 1476. Don Rodrigo Manrique, maestre de Santiago, ha muerto. Tú eres su hijo Jorge, poeta y soldado. Esta noche la Muerte se sienta a tu mesa, y de vuestra conversación nacerá un poema."));
+  raiz.appendChild(h("p","nota","En cada turno elige la sextilla que mejor suene a Manrique. Se puntúan la medida, la rima, las figuras y las ideas. En las Coplas la Muerte habla con don Rodrigo; este diálogo con Jorge es una ficción para aprender cómo está hecho el poema."));
+  const f=h("div","fila");
+  if(g&&!g.fin)f.appendChild(boton("Seguir donde lo dejé",()=>{E=g;pintar(true)}));
+  f.appendChild(boton("Empezar el diálogo",()=>empezar(0),g&&!g.fin?"btn sec":"btn"));
+  raiz.appendChild(f);
+  const d=h("p","nota","¿Una sesión por acto? Empieza en el ");d.appendChild(boton("segundo",()=>empezar(1),"link"));d.append(" o en el ");d.appendChild(boton("tercero",()=>empezar(2),"link"));d.append(".");raiz.appendChild(d);
+}
+inicio();
+
+</script>

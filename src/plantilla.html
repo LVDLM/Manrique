@@ -1,0 +1,58 @@
+<title>Coplas: diálogo con la Muerte</title>
+<meta name="claude:search" content="Juego de diálogo en tres actos sobre las Coplas a la muerte de su padre de Jorge Manrique, para Bachillerato. El alumno encarna a Manrique, conversa con la Muerte y elige sextillas de pie quebrado que van formando el poema, con puntuación y glosas.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Página de códice: diálogo a la izquierda, el poema que nace en el margen derecho */
+:root{--bg:#e8e6dd;--hoja:#f7f6f0;--fg:#1f1b24;--suave:#5d5866;--rubrica:#9b1c23;--azul:#1f3f7a;--oro:#9a7410;--linea:#c3bfb0;
+--disp:"Grenze Gotisch","EB Garamond",serif;--txt:"EB Garamond",Garamond,Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121119;--hoja:#1c1a25;--fg:#e9e5da;--suave:#a7a1b3;--rubrica:#ee7b72;--azul:#8fb0ee;--oro:#d9b351;--linea:#3a3648;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121119;--hoja:#1c1a25;--fg:#e9e5da;--suave:#a7a1b3;--rubrica:#ee7b72;--azul:#8fb0ee;--oro:#d9b351;--linea:#3a3648;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:19px/1.5 var(--txt);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.marco{max-width:1080px;margin:0 auto;display:grid;gap:24px}
+header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between;border-bottom:3px double var(--rubrica);padding-bottom:10px}
+h1,h2,h3{font-family:var(--disp);font-weight:700;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:2.4rem;color:var(--rubrica)} h2{font-size:2.1rem} h3{font-size:1.5rem;color:var(--azul)}
+.estado{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;color:var(--suave)}
+.vida::before{content:"";display:inline-block;width:10px;height:10px;border:1.5px solid var(--oro);transform:rotate(45deg);margin-right:7px}
+.vida.on{color:var(--fg)} .vida.on::before{background:var(--oro)}
+#puntos{font-variant-numeric:tabular-nums;font-weight:600;color:var(--fg)}
+.cuerpo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:24px;align-items:start}
+@media (max-width:820px){.cuerpo{grid-template-columns:minmax(0,1fr)}}
+#escena{display:flex;flex-direction:column;gap:16px;min-width:0;outline:none}
+#escena p{margin:0;max-width:62ch}
+aside{background:var(--hoja);border:1px solid var(--linea);padding:16px 18px;min-width:0}
+@media (min-width:821px){aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);max-height:calc(100vh - 40px);overflow:auto}}
+#poema{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+.hoja .num,.quien,.acto{display:block;font-family:var(--disp);color:var(--rubrica);font-size:1.05rem}
+.muerte{border-top:1px solid var(--linea);padding-top:10px} .muerte p{font-size:1.15rem}
+.tu{font-style:italic;color:var(--azul);padding-left:2rem}
+.nota,.vacio,.aviso{color:var(--suave);font-size:.95rem} .aviso{display:block;font-style:italic}
+.estrofa{display:flex;flex-direction:column;line-height:1.35} .v.q{padding-left:2.2em}
+.estrofa.taller{color:var(--suave);font-style:italic}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:12px} .ops.una{grid-template-columns:1fr}
+button{font:inherit;cursor:pointer}
+.op{background:var(--hoja);color:var(--fg);border:1px solid var(--linea);padding:12px 16px;text-align:left}
+.op:hover:not(:disabled),.op[aria-pressed="true"]{border-color:var(--rubrica);box-shadow:inset 0 0 0 1px var(--rubrica)}
+.op:disabled{cursor:default} .op.bien{border:2px solid var(--azul)} .op.bien::after{content:" ✓ correcta";color:var(--azul)}
+.op.mal::after{content:" ✗ tu respuesta";color:var(--rubrica)}
+.btn{align-self:flex-start;font-family:var(--disp);font-size:1.2rem;background:var(--rubrica);color:var(--hoja);border:0;padding:8px 22px}
+.btn.sec{background:transparent;color:var(--rubrica);border:1px solid var(--rubrica)}
+.link{background:none;border:0;padding:0;color:var(--azul);text-decoration:underline}
+:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+.fila{display:flex;flex-wrap:wrap;gap:12px}
+.juicio,.taller-propio{display:flex;flex-direction:column;gap:12px}
+.rubrica{list-style:none;margin:0;padding:0;max-width:22rem} .rubrica li{display:flex;justify-content:space-between;border-bottom:1px dotted var(--linea);font-variant-numeric:tabular-nums}
+.glosa{background:var(--hoja);border:1px solid var(--linea);padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+input,textarea{font:inherit;background:var(--hoja);color:var(--fg);border:1px solid var(--linea);padding:8px 10px;width:100%;max-width:32rem}
+.cuenta li.ok{color:var(--azul)} .cuenta li.no{color:var(--rubrica)}
+</style>
+<div class="marco">
+<header><h1>Coplas: diálogo con la Muerte</h1>
+<div class="estado"><span class="vida" id="v0">Vida terrenal</span><span class="vida" id="v1">Vida de la fama</span><span class="vida" id="v2">Vida eterna</span><span>Puntos <span id="puntos">0 / 0</span></span></div></header>
+<div class="cuerpo"><main id="escena" tabindex="-1"></main><aside><h3>El poema que nace</h3><div id="poema"></div></aside></div>
+</div>
+<script>
+/*SCRIPT*/
+</script>

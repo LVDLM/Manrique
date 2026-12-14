@@ -1,0 +1,29 @@
+# Coplas: diálogo con la Muerte
+
+Juego de diálogo en tres actos sobre las *Coplas a la muerte de su padre* de Jorge Manrique, para Bachillerato. No usa IA ni necesita claves o servidor: basta abrir `index.html` en el navegador.
+
+## Cómo funciona
+
+| Acto | Contenido | Coplas trabajadas |
+|---|---|---|
+| I. La vida que pasa | Tiempo, río, camino, edad, Fortuna | 1, 3, 5, 8, 10 |
+| II. Los que fueron | Muerte igualadora, *ubi sunt*, elogio del maestre | 14, 16, 17, 19, 21, 24, 26, 29 |
+| III. En Ocaña | Las tres vidas y el buen morir | 33, 35, 36, 37, 38, 40 |
+
+En los actos I y II se eligen dos de tres sendas, así que cada partida no recorre todas las estrofas.
+
+## Puntuación
+
+Cada sextilla vale 10 puntos: medida y pie quebrado (3), rima (2), figuras (3), ideas y léxico (2). Si el alumno falla, puede enmendar una vez y recuperar la mitad de la diferencia. Las preguntas de repaso valen 5 puntos.
+
+## Nota para el profesorado
+
+- En el poema, la Muerte habla con **don Rodrigo**. El diálogo con Jorge es una ficción didáctica.
+- Las variantes incorrectas («versos de taller») están escritas para el juego y aparecen en cursiva. **No son de Manrique.**
+- La valoración de figuras e ideas de cada variante es un criterio editorial: conviene revisarlo (`src/data.js`).
+- El texto de las *Coplas* se ha tomado de [textos.info](https://www.textos.info/jorge-manrique/coplas-por-la-muerte-de-su-padre/pdf), con la copla 40 corregida según la [edición crítica de Foulché-Delbosc](https://www.gutenberg.org/ebooks/49333). Conviene cotejarlo con la edición que use el centro.
+- El progreso se guarda solo en el navegador del alumno. El resultado se entrega con «Copiar mi informe».
+
+## Editar
+
+Las fuentes están en `src/`. Tras cambiarlas: `python3 src/build.py`.

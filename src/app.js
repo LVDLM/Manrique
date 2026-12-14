@@ -1,0 +1,154 @@
+// ---- Motor ----
+const $=id=>document.getElementById(id);
+const KEY="coplas-manrique-v1";
+let E=null, raiz=$("escena");
+function nuevo(acto){return{acto0:acto,acto,i:0,cola:[],rutas:null,pts:0,max:0,poema:[],vidas:[0,0,0],fase:null,fin:false,nombre:""}}
+function guardar(){try{localStorage.setItem(KEY,JSON.stringify(E))}catch(e){}}
+function leer(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.poema?s:null}catch(e){return null}}
+const h=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+function estrofa(t,cls){const d=h("div","estrofa "+(cls||""));t.split("|").forEach((v,i)=>d.appendChild(h("span",i%3===2?"v q":"v",v)));return d}
+function baraja(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function nodo(){return E.cola.length?buscar(E.cola[0]):ACTOS[E.acto].nodos[E.i]}
+function buscar(ref){return ACTOS[ref[0]].nodos[ref[1]].ops[ref[2]][1]}
+function avanzar(){
+  E.fase=null;
+  if(E.cola.length){E.cola.shift(); if(!E.cola.length)E.i++}
+  else E.i++;
+  if(!E.cola.length && E.i>=ACTOS[E.acto].nodos.length){E.acto++;E.i=0;E.entreacto=true;if(E.acto>=ACTOS.length){E.fin=true;E.entreacto=false}}
+  pintar(true);
+}
+function muerte(txt){const d=h("div","muerte");d.appendChild(h("span","quien","La Muerte"));d.appendChild(h("p",null,txt));return d}
+function boton(txt,fn,cls){const b=h("button",cls||"btn",txt);b.type="button";b.onclick=fn;return b}
+function marcador(){
+  $("puntos").textContent=E?E.pts+" / "+E.max:"0 / 0";
+  ["v0","v1","v2"].forEach((id,k)=>$(id).classList.toggle("on",!!(E&&E.vidas[k])));
+  const p=$("poema");p.innerHTML="";
+  if(!E||!E.poema.length){p.appendChild(h("p","vacio","La página está en blanco. Cada respuesta tuya escribirá aquí media copla."));return}
+  E.poema.forEach(x=>{const n=N[x.id];const w=h("div","hoja");w.appendChild(h("span","num","Copla "+n.k));
+    const t=x.tag==="o"?n.o:n[x.tag].t;w.appendChild(estrofa(t,x.tag==="o"?"":"taller"));
+    if(x.tag!=="o")w.appendChild(h("span","aviso","Verso de taller, no es de Manrique"));p.appendChild(w)});
+}
+function puntosDe(n,tag){
+  if(tag==="o")return[3,2,3,2];
+  const p=n[tag].p.slice(); const v=n[tag].t.split("|");
+  p[1]=[0,1,2].every(i=>rima(v[i])===rima(v[i+3]))?2:Math.min(p[1],1);
+  return p;
+}
+const suma=a=>a.reduce((x,y)=>x+y,0);
+function pintar(mover){
+  guardar(); raiz.innerHTML=""; marcador();
+  if(E.fin){final();}
+  else if(E.entreacto){
+    const a=ACTOS[E.acto];raiz.appendChild(h("p","acto",a.t));raiz.appendChild(h("h2",null,a.s));raiz.appendChild(h("p","nota",a.c));
+    raiz.appendChild(boton("Seguir",()=>{E.entreacto=false;pintar(true)}));
+  } else {
+    const a=ACTOS[E.acto];raiz.appendChild(h("p","acto",a.t+" · "+a.s));
+    ({habla,eleccion,ruta,verso,reto})[nodo().tipo](nodo());
+  }
+  if(mover){$("escena").scrollIntoView({block:"start"});$("escena").focus({preventScroll:true})}
+}
+function habla(n){raiz.appendChild(muerte(n.m));raiz.appendChild(boton("Responderle",avanzar))}
+function eleccion(n){
+  raiz.appendChild(muerte(n.m));
+  if(E.fase){raiz.appendChild(h("p","tu",n.ops[E.fase.k][0]));raiz.appendChild(muerte(n.ops[E.fase.k][1]));raiz.appendChild(boton("Continuar",avanzar));return}
+  const g=h("div","ops una");n.ops.forEach((o,k)=>g.appendChild(boton(o[0],()=>{E.fase={k};if(n.clave)E[n.clave]=o[0];pintar()},"op")));raiz.appendChild(g);
+}
+function ruta(n){
+  E.rutas=E.rutas||[];
+  raiz.appendChild(muerte(n.m));
+  const g=h("div","ops una");
+  n.ops.forEach((o,k)=>{const pos=E.rutas.indexOf(k);const b=boton((pos>=0?(pos+1)+". ":"")+o[0],()=>{
+     if(pos>=0)E.rutas.splice(pos,1);else E.rutas.push(k);
+     if(E.rutas.length===n.n){const i=E.i;E.cola=E.rutas.map(r=>[E.acto,i,r]);E.rutas=null;pintar(true)}else pintar()},"op");
+     b.setAttribute("aria-pressed",pos>=0);g.appendChild(b)});
+  raiz.appendChild(g);
+}
+function verso(v){
+  const n=N[v.id]; raiz.appendChild(muerte(v.m));
+  if(!E.fase){E.fase={orden:baraja(["o","b","c"]),intentos:[]};E.max+=10;marcador();guardar()}
+  const f=E.fase, ult=f.intentos[f.intentos.length-1];
+  if(!ult || f.enmienda){
+    raiz.appendChild(h("p","nota",f.enmienda?"Enmienda tu verso. Si aciertas, recuperas la mitad de lo perdido.":"¿Con qué versos respondes? Fíjate en la medida, la rima, las figuras y las ideas."));
+    const g=h("div","ops");
+    f.orden.filter(t=>!f.intentos.includes(t)).forEach(t=>{const b=boton("",()=>elegir(v.id,t),"op verso");b.appendChild(estrofa(t==="o"?n.o:n[t].t));g.appendChild(b)});
+    raiz.appendChild(g);return;
+  }
+  const tag=ult, p=puntosDe(n,tag), tot=suma(p);
+  const res=h("div","juicio");
+  res.appendChild(muerte(REACCION[tot===10?"alta":tot>=6?"media":"baja"][v.id.length%3]));
+  res.appendChild(estrofa(tag==="o"?n.o:n[tag].t,tag==="o"?"":"taller"));
+  const ul=h("ul","rubrica");[["Medida y pie quebrado",3],["Rima",2],["Figuras",3],["Ideas y léxico",2]].forEach(([nom,m],i)=>{
+    const li=h("li");li.appendChild(h("span",null,nom));li.appendChild(h("b",null,p[i]+" de "+m));ul.appendChild(li)});
+  res.appendChild(ul);
+  if(tag!=="o"){res.appendChild(h("p",null,n[tag].w))}
+  const puedeEnmendar=tag!=="o"&&f.intentos.length===1;
+  if(tag==="o"||!puedeEnmendar){
+    if(tag!=="o"){res.appendChild(h("p","nota","Manrique escribió:"));res.appendChild(estrofa(n.o))}
+    const c=h("div","glosa");c.appendChild(h("span","quien","Glosa a la copla "+n.k));c.appendChild(h("p",null,n.n));res.appendChild(c);
+    res.appendChild(boton("Continuar",()=>{if(v.id in VIDAS)E.vidas[VIDAS[v.id]]=1;avanzar()}));
+  } else {
+    const fila=h("div","fila");
+    fila.appendChild(boton("Enmendar el verso",()=>{f.enmienda=true;pintar()}));
+    fila.appendChild(boton("Dejarlo así y ver el original",()=>{f.intentos.push(tag);pintar()},"btn sec"));
+    res.appendChild(fila);
+  }
+  raiz.appendChild(res);
+}
+function elegir(id,t){
+  const n=N[id], f=E.fase, tot=suma(puntosDe(n,t));
+  if(!f.intentos.length){E.pts+=tot;f.primero=tot;E.poema.push({id,tag:t,primera:tot===10})}
+  else { if(tot>f.primero)E.pts+=Math.ceil((tot-f.primero)/2); const x=E.poema[E.poema.length-1]; if(tot>f.primero)x.tag=t }
+  f.intentos.push(t);f.enmienda=false;pintar();
+}
+function reto(n){
+  raiz.appendChild(muerte(n.m));
+  if(!E.fase){E.fase={orden:baraja([0,1,2]),k:null};E.max+=5;marcador();guardar()}
+  const f=E.fase;const g=h("div","ops una");
+  f.orden.forEach(k=>{const b=boton(n.ops[k],()=>{f.k=k;if(k===n.ok)E.pts+=5;pintar()},"op");
+    if(f.k!==null){b.disabled=true;if(k===n.ok)b.classList.add("bien");else if(k===f.k)b.classList.add("mal")}g.appendChild(b)});
+  raiz.appendChild(g);
+  if(f.k!==null){const c=h("div","glosa");c.appendChild(h("span","quien",f.k===n.ok?"Acertaste: 5 puntos":"No era esa"));c.appendChild(h("p",null,n.n));raiz.appendChild(c);raiz.appendChild(boton("Continuar",avanzar))}
+}
+function final(){
+  const pc=E.max?Math.round(100*E.pts/E.max):0;
+  const grado=pc>=90?"Heredero de los Manrique":pc>=75?"Trovador de cancionero":pc>=55?"Aprendiz de la glosa":"Alma todavía dormida";
+  const propios=E.poema.filter(x=>x.primera).length;
+  raiz.appendChild(h("p","acto","Fin del diálogo"));raiz.appendChild(h("h2",null,grado));
+  raiz.appendChild(muerte("Me voy sin ti, don Jorge. Volveré a su hora. Lo que has escrito, eso no sé cómo llevármelo."));
+  raiz.appendChild(h("p",null,`${E.pts} de ${E.max} puntos (${pc} %). Reconociste a la primera ${propios} de ${E.poema.length} sextillas de Manrique.`));
+  if(typeof E.respVidas==="string")raiz.appendChild(h("p","nota",`Al empezar dijiste que un hombre tiene: «${E.respVidas}»`));
+  const t=h("div","glosa");t.appendChild(h("span","quien","Las tres vidas"));
+  [["Terrenal","«Este mundo es el camino / para el otro». Breve, mudable, igualada por la muerte."],["De la fama","«Otra vida más larga»: el recuerdo de las obras. Mejor que la terrenal, tampoco eterna."],["Eterna","«El vivir que es perdurable»: se gana con fe y obras, según el estado de cada uno."]].forEach(([a,b])=>{const p=h("p");p.appendChild(h("b",null,a+". "));p.append(b);t.appendChild(p)});
+  raiz.appendChild(t);
+  taller();
+  const rep=()=>`Coplas: diálogo con la Muerte\nAlumno/a: ${$("nombre").value||"(sin nombre)"}\nResultado: ${E.pts}/${E.max} (${pc} %) · ${grado}\nDesde el acto ${E.acto0+1}\nSextillas originales a la primera: ${propios}/${E.poema.length}\nCoplas falladas: ${E.poema.filter(x=>!x.primera).map(x=>N[x.id].k).join(", ")||"ninguna"}\n\nMi sextilla:\n${$("mia").value||"(sin escribir)"}`;
+  const lab=h("label",null,"Tu nombre, para entregar el resultado");lab.htmlFor="nombre";const inp=h("input");inp.id="nombre";inp.value=E.nombre;inp.oninput=()=>{E.nombre=inp.value;guardar()};
+  const out=h("textarea");out.id="informe";out.readOnly=true;out.rows=10;out.hidden=true;
+  raiz.appendChild(lab);raiz.appendChild(inp);
+  const msg=h("p","nota");
+  raiz.appendChild(boton("Copiar mi informe",()=>{out.value=rep();out.hidden=false;const falla=()=>{out.select();msg.textContent="Selecciona el texto y cópialo."};
+    try{navigator.clipboard.writeText(out.value).then(()=>msg.textContent="Informe copiado.",falla)}catch(e){falla()}}));
+  raiz.appendChild(msg);raiz.appendChild(out);
+  raiz.appendChild(boton("Empezar de nuevo",inicio,"btn sec"));
+}
+function taller(){
+  const s=h("section","taller-propio");s.appendChild(h("h3",null,"Ahora, tu sextilla"));
+  s.appendChild(h("p","nota","Responde tú a la Muerte: seis versos, 8a 8b 4c 8a 8b 4c. La cuenta es orientativa (no detecta todos los hiatos ni diéresis) y no puntúa."));
+  const l=h("label",null,"Tus seis versos, uno por línea");l.htmlFor="mia";const ta=h("textarea");ta.id="mia";ta.rows=6;ta.value=E.mia||"";const o=h("ol","cuenta");
+  const upd=()=>{E.mia=ta.value;guardar();o.innerHTML="";const v=ta.value.split("\n").filter(x=>x.trim()).slice(0,6);
+    v.forEach((x,i)=>{const n=silabas(x),q=i%3===2,ok=q?n===4||n===5:n===8;let t=`${n} sílabas ${ok?"✓":q?"(se esperan 4)":"(se esperan 8)"}`;
+      if(i>=3)t+=rima(x)===rima(v[i-3])?` · rima con el verso ${i-2} ✓`:` · no rima con el verso ${i-2}`;o.appendChild(h("li",ok?"ok":"no",t))})};
+  ta.oninput=upd;s.appendChild(l);s.appendChild(ta);s.appendChild(o);raiz.appendChild(s);upd();
+}
+function empezar(a){E=nuevo(a);E.entreacto=true;pintar(true)}
+function inicio(){
+  const g=leer();E=null;raiz.innerHTML="";marcador();
+  raiz.appendChild(h("p",null,"Ocaña, 1476. Don Rodrigo Manrique, maestre de Santiago, ha muerto. Tú eres su hijo Jorge, poeta y soldado. Esta noche la Muerte se sienta a tu mesa, y de vuestra conversación nacerá un poema."));
+  raiz.appendChild(h("p","nota","En cada turno elige la sextilla que mejor suene a Manrique. Se puntúan la medida, la rima, las figuras y las ideas. En las Coplas la Muerte habla con don Rodrigo; este diálogo con Jorge es una ficción para aprender cómo está hecho el poema."));
+  const f=h("div","fila");
+  if(g&&!g.fin)f.appendChild(boton("Seguir donde lo dejé",()=>{E=g;pintar(true)}));
+  f.appendChild(boton("Empezar el diálogo",()=>empezar(0),g&&!g.fin?"btn sec":"btn"));
+  raiz.appendChild(f);
+  const d=h("p","nota","¿Una sesión por acto? Empieza en el ");d.appendChild(boton("segundo",()=>empezar(1),"link"));d.append(" o en el ");d.appendChild(boton("tercero",()=>empezar(2),"link"));d.append(".");raiz.appendChild(d);
+}
+inicio();
