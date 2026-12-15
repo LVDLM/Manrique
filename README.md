@@ -29,7 +29,7 @@ Al reconocer los versos de Manrique se explican la medida, la rima, las figuras 
 ## Retratos
 
 - La Muerte: `src/muerte.png`, procedente de [pngegg](https://www.pngegg.com/es/png-bnrtf), indicada allí como de uso no comercial.
-- Jorge Manrique: añade `src/jorge.jpg` (o `.png`, `.webp`) y vuelve a generar. Se muestra en blanco y negro junto a sus respuestas.
+- Jorge Manrique: `src/jorge.webp`, tomado de [Clásicos Hispánicos](https://clasicoshispanicos.com/wp-content/uploads/2021/01/manrique_275web.jpg), indicado como libre de derechos. Se muestra en blanco y negro junto a sus respuestas.
 
 ## Editar
 
