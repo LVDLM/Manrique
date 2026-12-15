@@ -20,10 +20,11 @@ header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content
 h1,h2,h3{font-family:var(--disp);font-weight:700;margin:0;line-height:1.1;text-wrap:balance}
 h1{font-size:2.4rem;color:var(--rubrica)} h2{font-size:2.1rem} h3{font-size:1.5rem;color:var(--azul)}
 .estado{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;color:var(--suave)}
-.vida::before{content:"";display:inline-block;width:10px;height:10px;border:1.5px solid var(--oro);transform:rotate(45deg);margin-right:7px}
-.vida.on{color:var(--fg)} .vida.on::before{background:var(--oro)}
-@media (prefers-reduced-motion:no-preference){.vida.on::before{animation:rombo .9s ease-out}}
-@keyframes rombo{0%{background:transparent;transform:rotate(45deg) scale(1)}55%{transform:rotate(45deg) scale(1.8)}100%{transform:rotate(45deg) scale(1)}}
+.vida::before{content:"";display:inline-block;width:13px;height:13px;border:1.5px solid var(--oro);transform:rotate(45deg);margin-right:9px;
+  background:linear-gradient(-45deg,var(--oro) var(--lleno,0%),transparent var(--lleno,0%))}
+.vida.on{color:var(--fg)}
+@media (prefers-reduced-motion:no-preference){.vida.completo::before{animation:rombo .9s ease-out}}
+@keyframes rombo{55%{transform:rotate(45deg) scale(1.8)}}
 #puntos{font-variant-numeric:tabular-nums;font-weight:600;color:var(--fg)}
 .cuerpo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:24px;align-items:start}
 @media (max-width:820px){.cuerpo{grid-template-columns:minmax(0,1fr)}}
@@ -361,9 +362,17 @@ function jorge(cont){
 }
 function muerte(txt){const d=h("div","muerte"),img=h("img","retrato"),t=h("div","parlamento");img.src=RETRATO;img.alt="";t.appendChild(h("span","quien","La Muerte"));const p=h("p");t.appendChild(p);escribir(p,palabras(p,txt),60,clave(txt));d.append(img,t);return d}
 function boton(txt,fn,cls){const b=h("button",cls||"btn",txt);b.type="button";b.onclick=fn;return b}
+// Cada rombo se llena poco a poco durante su acto y se completa cuando aparece la idea
+const CULMINA=[null,"c29","c37"]; // la primera vida ocupa el acto entero
+function llenado(k){
+  if(!E||E.acto<k)return 0; if(E.acto>k)return 100;
+  const nodos=ACTOS[k].nodos, meta=CULMINA[k]?nodos.findIndex(n=>n.id===CULMINA[k])+1:nodos.length;
+  return Math.min(100,Math.round(100*E.i/meta));
+}
 function marcador(){
   $("puntos").textContent=E?E.pts+" / "+E.max+(E.extra?" · +"+E.extra+" extra":""):"0 / 0";
-  ["v0","v1","v2"].forEach((id,k)=>$(id).classList.toggle("on",!!E&&E.acto>=k)); // cada rombo se llena al llegar a su acto
+  ["v0","v1","v2"].forEach((id,k)=>{const p=llenado(k),v=$(id);v.style.setProperty("--lleno",p+"%");v.title=p+" %";
+    v.classList.toggle("on",p>0);v.classList.toggle("completo",p===100)});
   const p=$("poema");p.innerHTML="";
   if(!E||!E.poema.length){p.appendChild(h("p","vacio","La página está en blanco. Cada respuesta tuya escribirá aquí media copla."));return}
   E.poema.forEach(x=>{const n=N[x.id];const w=h("div","hoja");w.appendChild(h("span","num","Copla "+n.k));

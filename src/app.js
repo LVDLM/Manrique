@@ -33,9 +33,17 @@ function jorge(cont){
 }
 function muerte(txt){const d=h("div","muerte"),img=h("img","retrato"),t=h("div","parlamento");img.src=RETRATO;img.alt="";t.appendChild(h("span","quien","La Muerte"));const p=h("p");t.appendChild(p);escribir(p,palabras(p,txt),60,clave(txt));d.append(img,t);return d}
 function boton(txt,fn,cls){const b=h("button",cls||"btn",txt);b.type="button";b.onclick=fn;return b}
+// Cada rombo se llena poco a poco durante su acto y se completa cuando aparece la idea
+const CULMINA=[null,"c29","c37"]; // la primera vida ocupa el acto entero
+function llenado(k){
+  if(!E||E.acto<k)return 0; if(E.acto>k)return 100;
+  const nodos=ACTOS[k].nodos, meta=CULMINA[k]?nodos.findIndex(n=>n.id===CULMINA[k])+1:nodos.length;
+  return Math.min(100,Math.round(100*E.i/meta));
+}
 function marcador(){
   $("puntos").textContent=E?E.pts+" / "+E.max+(E.extra?" · +"+E.extra+" extra":""):"0 / 0";
-  ["v0","v1","v2"].forEach((id,k)=>$(id).classList.toggle("on",!!E&&E.acto>=k)); // cada rombo se llena al llegar a su acto
+  ["v0","v1","v2"].forEach((id,k)=>{const p=llenado(k),v=$(id);v.style.setProperty("--lleno",p+"%");v.title=p+" %";
+    v.classList.toggle("on",p>0);v.classList.toggle("completo",p===100)});
   const p=$("poema");p.innerHTML="";
   if(!E||!E.poema.length){p.appendChild(h("p","vacio","La página está en blanco. Cada respuesta tuya escribirá aquí media copla."));return}
   E.poema.forEach(x=>{const n=N[x.id];const w=h("div","hoja");w.appendChild(h("span","num","Copla "+n.k));
