@@ -53,6 +53,14 @@ const ACTOS=[
   n:"La terrenal es perecedera; la de la fama es «más larga» y «muy mejor», pero «tampoco no es eternal»; la eterna es «el vivir que es perdurable»."}
 ]}];
 const VIDAS={c3a:0,camino:0,edad:0,c1b:0,c35a:1,c35b:1,c29:1,c36:2,c37:2};
-const REACCION={alta:["Esos versos quedarán cuando tú ya no estés.","Callo y escucho. Así suena tu voz.","Ni yo podría borrar esos versos."],
- media:["Suena bien, pero otro pudo escribirlo. Aún no eres tú.","La medida está; le falta el nervio.","Casi. Compara y verás dónde flaquea."],
- baja:["Tu verso cojea, don Jorge.","Eso se lo lleva el viento antes que yo.","Así no despiertas a nadie."]};
+const REACCION={
+ alta:["Esos versos quedarán cuando tú ya no estés.","Callo y escucho. Así suena tu voz.","Ni yo podría borrar esos versos.",
+  "Me has dejado sin réplica, y eso me ocurre pocas veces.","Así se habla. Tu padre te habría escuchado en silencio.",
+  "He oído a muchos poetas. A pocos con esa claridad.","Pocas palabras y todas en su sitio.","Sigue, que la noche es tuya.",
+  "Eso se dirá de memoria cuando nadie recuerde a los reyes.","Hasta a mí me cuesta seguir mi camino después de oírte."],
+ media:["Suena bien, pero otro pudo escribirlo. Aún no eres tú.","La medida está; le falta el nervio.","Casi. Compara y verás dónde flaquea.",
+  "Hay oficio en esos versos. Falta que se claven.","Vas por buen camino, pero te has quedado a media jornada.","Eso lo diría cualquier trovador de la corte. Tú puedes más."],
+ baja:["Tu verso cojea, don Jorge.","Eso se lo lleva el viento antes que yo.","Así no despiertas a nadie.",
+  "Cuenta las sílabas, que yo tengo tiempo de sobra.","Se te ha quebrado algo más que el pie.","Respira y vuelve a oírlo: no suena."]};
+const ACIERTO=["¡Correcto!","¡Muy bien visto!","¡Exacto!","¡Así es!","¡Buen ojo!","¡Acertaste de lleno!","¡Respuesta certera!","¡Eso es!"];
+const FALLO=["No era esa.","Esta vez no.","Casi, pero no.","Hay que mirarlo otra vez."];

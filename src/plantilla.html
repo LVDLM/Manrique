@@ -65,7 +65,10 @@ button.criterio:hover,.criterio[aria-pressed="true"]{border-color:var(--rubrica)
 .estrofa.rimas .rima{font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .estrofa.rimas .r0{color:var(--rubrica)} .estrofa.rimas .r1{color:var(--azul)} .estrofa.rimas .r2{color:var(--oro)}
 .estrofa.figuras .v.fig{text-decoration:underline wavy var(--rubrica);text-decoration-thickness:1px;text-underline-offset:4px}
-.veredicto{font-weight:600}
+.veredicto{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;border:2px solid;padding:10px 16px;background:var(--hoja)}
+.veredicto b{font-family:var(--disp);font-size:1.6rem} .veredicto.si{border-color:var(--azul)} .veredicto.si b{color:var(--azul)}
+.veredicto.no{border-color:var(--rubrica)} .veredicto.no b{color:var(--rubrica)}
+@media (prefers-reduced-motion:no-preference){.veredicto{animation:llega .45s ease-out}}
 .glosa{background:var(--hoja);border:1px solid var(--linea);padding:12px 16px;display:flex;flex-direction:column;gap:6px}
 input,textarea{font:inherit;background:var(--hoja);color:var(--fg);border:1px solid var(--linea);padding:8px 10px;width:100%;max-width:32rem}
 .cuenta li.ok{color:var(--azul)} .cuenta li.no{color:var(--rubrica)}

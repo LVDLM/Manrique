@@ -49,6 +49,14 @@ function puntosDe(n,tag){
   return p;
 }
 const suma=a=>a.reduce((x,y)=>x+y,0);
+// reparte las frases de una lista sin repetir ninguna hasta haberlas usado todas
+function frase(nombre,lista){
+  E.bolsas=E.bolsas||{};
+  let b=E.bolsas[nombre];
+  if(!b||!b.quedan.length){const ult=b&&b.ultima;const quedan=baraja(lista.map((_,i)=>i));
+    if(quedan[quedan.length-1]===ult)quedan.unshift(quedan.pop());b=E.bolsas[nombre]={quedan,ultima:ult}}
+  b.ultima=b.quedan.pop();return lista[b.ultima];
+}
 function pintar(mover){
   turno=0; guardar(); raiz.innerHTML=""; marcador(); raiz.classList.toggle("nueva",!!mover);
   if(E.fin){final();}
@@ -92,7 +100,10 @@ function verso(v){
   const mia=estrofa(tag==="o"?n.o:n[tag].t,tag==="o"?"":"taller");
   escribir(mia,[...mia.children],450,clave(v.id+tag));
   res.appendChild(jorge(mia));
-  res.appendChild(muerte(REACCION[tot===10?"alta":tot>=6?"media":"baja"][v.id.length%3]));
+  const nivel=tot===10?"alta":tot>=6?"media":"baja";
+  f.reaccion=f.reaccion||{};
+  if(!f.reaccion[tag]){f.reaccion[tag]=frase(nivel,REACCION[nivel]);guardar()}
+  res.appendChild(muerte(f.reaccion[tag]));
   if(tag!=="o"){
     const ul=h("ul","rubrica");[["Medida y pie quebrado",3],["Rima",2],["Figuras",3],["Ideas y léxico",2]].forEach(([nom,m],i)=>{
       const li=h("li");li.appendChild(h("span",null,nom));li.appendChild(h("b",null,p[i]+" de "+m));ul.appendChild(li)});
@@ -111,10 +122,10 @@ function verso(v){
         const fila=h("div","fila");fila.appendChild(boton("Acepto el reto",()=>{f.reto=baraja([0,1,2]);pintar()},"btn sec"));
         fila.appendChild(boton("Ver la explicación",()=>{f.ver=true;pintar()},"btn sec"));c.appendChild(fila)}
       else{c.appendChild(h("p",null,a.q));const g=h("div","ops una");
-        f.reto.forEach(k=>g.appendChild(boton(a.r[k],()=>{f.k=k;if(k===0)E.extra=(E.extra||0)+2;pintar()},"op")));c.appendChild(g)}
+        f.reto.forEach(k=>g.appendChild(boton(a.r[k],()=>{f.k=k;f.dicho=k===0?frase("acierto",ACIERTO):frase("fallo",FALLO);if(k===0)E.extra=(E.extra||0)+2;pintar()},"op")));c.appendChild(g)}
       res.appendChild(c);
     } else {
-      if(f.k!==undefined)res.appendChild(h("p","veredicto",f.k===0?"Reto superado: 2 puntos extra.":`No era esa. La respuesta es: ${a.r[0]}.`));
+      if(f.k!==undefined)res.appendChild(veredicto(f.k===0,f.dicho,f.k===0?"Reto superado: 2 puntos extra.":`La respuesta es: ${a.r[0]}.`));
       res.appendChild(explica(v.id,original));
       const c=h("div","glosa");c.appendChild(h("span","quien","Glosa a la copla "+n.k));c.appendChild(h("p",null,n.n));res.appendChild(c);
     }
@@ -133,14 +144,18 @@ function elegir(id,t){
   else { if(tot>f.primero)E.pts+=Math.ceil((tot-f.primero)/2); const x=E.poema[E.poema.length-1]; if(tot>f.primero)x.tag=t }
   f.intentos.push(t);f.enmienda=false;pintar();
 }
+function veredicto(bien,titulo,detalle){
+  const d=h("div","veredicto "+(bien?"si":"no"));d.setAttribute("role","status");
+  d.appendChild(h("b",null,titulo||(bien?ACIERTO[0]:FALLO[0])));d.appendChild(h("span",null,detalle));return d;
+}
 function reto(n){
   raiz.appendChild(muerte(n.m));
   if(!E.fase){E.fase={orden:baraja([0,1,2]),k:null};E.max+=5;marcador();guardar()}
   const f=E.fase;const g=h("div","ops una");
-  f.orden.forEach(k=>{const b=boton(n.ops[k],()=>{f.k=k;if(k===n.ok)E.pts+=5;pintar()},"op");
+  f.orden.forEach(k=>{const b=boton(n.ops[k],()=>{f.k=k;f.dicho=k===n.ok?frase("acierto",ACIERTO):frase("fallo",FALLO);if(k===n.ok)E.pts+=5;pintar()},"op");
     if(f.k!==null){b.disabled=true;if(k===n.ok)b.classList.add("bien");else if(k===f.k)b.classList.add("mal")}g.appendChild(b)});
   raiz.appendChild(g);
-  if(f.k!==null){const c=h("div","glosa");c.appendChild(h("span","quien",f.k===n.ok?"Acertaste: 5 puntos":"No era esa"));c.appendChild(h("p",null,n.n));raiz.appendChild(c);raiz.appendChild(boton("Continuar",avanzar))}
+  if(f.k!==null){const c=h("div","glosa");c.appendChild(h("p",null,n.n));raiz.appendChild(veredicto(f.k===n.ok,f.dicho,f.k===n.ok?"Has sumado 5 puntos.":`La respuesta es: ${n.ops[n.ok]}.`));raiz.appendChild(c);raiz.appendChild(boton("Continuar",avanzar))}
 }
 function final(){
   const pc=E.max?Math.round(100*E.pts/E.max):0;
