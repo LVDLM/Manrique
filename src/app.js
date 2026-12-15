@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const KEY="coplas-manrique-v1";
 let E=null, raiz=$("escena");
-function nuevo(acto){return{acto0:acto,acto,i:0,cola:[],rutas:null,pts:0,max:0,poema:[],vidas:[0,0,0],fase:null,fin:false,nombre:""}}
+function nuevo(acto){return{acto0:acto,acto,i:0,cola:[],rutas:null,pts:0,max:0,poema:[],fase:null,fin:false,nombre:""}}
 function guardar(){try{localStorage.setItem(KEY,JSON.stringify(E))}catch(e){}}
 function leer(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.poema?s:null}catch(e){return null}}
 const h=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
@@ -35,7 +35,7 @@ function muerte(txt){const d=h("div","muerte"),img=h("img","retrato"),t=h("div",
 function boton(txt,fn,cls){const b=h("button",cls||"btn",txt);b.type="button";b.onclick=fn;return b}
 function marcador(){
   $("puntos").textContent=E?E.pts+" / "+E.max+(E.extra?" · +"+E.extra+" extra":""):"0 / 0";
-  ["v0","v1","v2"].forEach((id,k)=>$(id).classList.toggle("on",!!(E&&E.vidas[k])));
+  ["v0","v1","v2"].forEach((id,k)=>$(id).classList.toggle("on",!!E&&E.acto>=k)); // cada rombo se llena al llegar a su acto
   const p=$("poema");p.innerHTML="";
   if(!E||!E.poema.length){p.appendChild(h("p","vacio","La página está en blanco. Cada respuesta tuya escribirá aquí media copla."));return}
   E.poema.forEach(x=>{const n=N[x.id];const w=h("div","hoja");w.appendChild(h("span","num","Copla "+n.k));
@@ -113,7 +113,7 @@ function verso(v){
   if(tag==="o"||!puedeEnmendar){
     let original=mia;
     if(tag!=="o"){res.appendChild(h("p","nota","Manrique escribió:"));original=estrofa(n.o);res.appendChild(original)}
-    const sigue=boton("Continuar",()=>{if(v.id in VIDAS)E.vidas[VIDAS[v.id]]=1;avanzar()});
+    const sigue=boton("Continuar",avanzar);
     const a=A[v.id];
     // el reto solo tiene sentido si ha reconocido los versos: en otro caso se explica directamente
     if(tag==="o"&&!f.ver&&f.k===undefined){

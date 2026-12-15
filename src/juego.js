@@ -52,7 +52,6 @@ const ACTOS=[
  {tipo:"reto",m:"Antes de irme, don Jorge: ordena las tres vidas, de la que menos vale a la que más.",ops:["Terrenal, de la fama, eterna","De la fama, terrenal, eterna","Terrenal, eterna, de la fama"],ok:0,
   n:"La terrenal es perecedera; la de la fama es «más larga» y «muy mejor», pero «tampoco no es eternal»; la eterna es «el vivir que es perdurable»."}
 ]}];
-const VIDAS={c3a:0,camino:0,edad:0,c1b:0,c35a:1,c35b:1,c29:1,c36:2,c37:2};
 const REACCION={
  alta:["Esos versos quedarán cuando tú ya no estés.","Callo y escucho. Así suena tu voz.","Ni yo podría borrar esos versos.",
   "Me has dejado sin réplica, y eso me ocurre pocas veces.","Así se habla. Tu padre te habría escuchado en silencio.",
