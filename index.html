@@ -27,6 +27,7 @@ h1{font-size:2.4rem;color:var(--rubrica)} h2{font-size:2.1rem} h3{font-size:1.5r
 @keyframes rombo{55%{transform:rotate(45deg) scale(1.8)}}
 #puntos{font-variant-numeric:tabular-nums;font-weight:600;color:var(--fg)}
 .cuerpo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:24px;align-items:start}
+.cuerpo.solo{grid-template-columns:minmax(0,1fr)}
 @media (max-width:820px){.cuerpo{grid-template-columns:minmax(0,1fr)}}
 #escena{display:flex;flex-direction:column;gap:16px;min-width:0;outline:none}
 #escena p{margin:0;max-width:62ch}
@@ -77,6 +78,14 @@ button.criterio:hover,.criterio[aria-pressed="true"]{border-color:var(--rubrica)
 .veredicto b{font-family:var(--disp);font-size:1.6rem} .veredicto.si{border-color:var(--azul)} .veredicto.si b{color:var(--azul)}
 .veredicto.no{border-color:var(--rubrica)} .veredicto.no b{color:var(--rubrica)}
 @media (prefers-reduced-motion:no-preference){.veredicto{animation:llega .45s ease-out}}
+.cancionero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:12px}
+.cancionero .hoja{background:var(--hoja);border:1px solid var(--linea);border-left-width:4px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cancionero .hoja.si{border-left-color:var(--azul)} .cancionero .hoja.no{border-left-color:var(--rubrica)}
+.marca{font-size:.9rem;color:var(--suave)} .hoja.si .marca{color:var(--azul)} .hoja.no .marca{color:var(--rubrica)}
+.insignias{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:10px}
+.insignias li{display:flex;flex-direction:column;gap:2px;border:1px solid var(--linea);padding:10px 14px;background:var(--hoja)}
+.insignias .ganada{border-color:var(--oro);border-width:2px} .insignias .ganada b{color:var(--oro)}
+.insignias .bloqueada{opacity:.65} .insignias span{font-size:.95rem;color:var(--suave)}
 .glosa{background:var(--hoja);border:1px solid var(--linea);padding:12px 16px;display:flex;flex-direction:column;gap:6px}
 input,textarea{font:inherit;background:var(--hoja);color:var(--fg);border:1px solid var(--linea);padding:8px 10px;width:100%;max-width:32rem}
 .cuenta li.ok{color:var(--azul)} .cuenta li.no{color:var(--rubrica)}
@@ -370,6 +379,7 @@ function llenado(k){
   return Math.min(100,Math.round(100*E.i/meta));
 }
 function marcador(){
+  const fin=!!E&&!!E.fin;document.querySelector("aside").hidden=fin;document.querySelector(".cuerpo").classList.toggle("solo",fin);
   $("puntos").textContent=E?E.pts+" / "+E.max+(E.extra?" · +"+E.extra+" extra":""):"0 / 0";
   ["v0","v1","v2"].forEach((id,k)=>{const p=llenado(k),v=$(id);v.style.setProperty("--lleno",p+"%");v.title=p+" %";
     v.classList.toggle("on",p>0);v.classList.toggle("completo",p===100)});
@@ -459,7 +469,7 @@ function verso(v){
         const fila=h("div","fila");fila.appendChild(boton("Acepto el reto",()=>{f.reto=baraja([0,1,2]);pintar()},"btn sec"));
         fila.appendChild(boton("Ver la explicación",()=>{f.ver=true;pintar()},"btn sec"));c.appendChild(fila)}
       else{c.appendChild(h("p",null,a.q));const g=h("div","ops una");
-        f.reto.forEach(k=>g.appendChild(boton(a.r[k],()=>{f.k=k;f.dicho=k===0?frase("acierto",ACIERTO):frase("fallo",FALLO);if(k===0)E.extra=(E.extra||0)+2;pintar()},"op")));c.appendChild(g)}
+        f.reto.forEach(k=>g.appendChild(boton(a.r[k],()=>{f.k=k;f.dicho=k===0?frase("acierto",ACIERTO):frase("fallo",FALLO);E.rt=E.rt||{ok:0,tot:0};E.rt.tot++;if(k===0){E.extra=(E.extra||0)+2;E.rt.ok++}pintar()},"op")));c.appendChild(g)}
       res.appendChild(c);
     } else {
       if(f.k!==undefined)res.appendChild(veredicto(f.k===0,f.dicho,f.k===0?"Reto superado: 2 puntos extra.":`La respuesta es: ${a.r[0]}.`));
@@ -477,7 +487,7 @@ function verso(v){
 }
 function elegir(id,t){
   const n=N[id], f=E.fase, tot=suma(puntosDe(n,t));
-  if(!f.intentos.length){E.pts+=tot;f.primero=tot;E.poema.push({id,tag:t,primera:tot===10})}
+  if(!f.intentos.length){E.pts+=tot;f.primero=tot;E.poema.push({id,tag:t,t1:t,primera:tot===10})}
   else { if(tot>f.primero)E.pts+=Math.ceil((tot-f.primero)/2); const x=E.poema[E.poema.length-1]; if(tot>f.primero)x.tag=t }
   f.intentos.push(t);f.enmienda=false;pintar();
 }
@@ -489,24 +499,76 @@ function reto(n){
   raiz.appendChild(muerte(n.m));
   if(!E.fase){E.fase={orden:baraja([0,1,2]),k:null};E.max+=5;marcador();guardar()}
   const f=E.fase;const g=h("div","ops una");
-  f.orden.forEach(k=>{const b=boton(n.ops[k],()=>{f.k=k;f.dicho=k===n.ok?frase("acierto",ACIERTO):frase("fallo",FALLO);if(k===n.ok)E.pts+=5;pintar()},"op");
+  f.orden.forEach(k=>{const b=boton(n.ops[k],()=>{f.k=k;f.dicho=k===n.ok?frase("acierto",ACIERTO):frase("fallo",FALLO);E.rt=E.rt||{ok:0,tot:0};E.rt.tot++;if(k===n.ok){E.pts+=5;E.rt.ok++}pintar()},"op");
     if(f.k!==null){b.disabled=true;if(k===n.ok)b.classList.add("bien");else if(k===f.k)b.classList.add("mal")}g.appendChild(b)});
   raiz.appendChild(g);
   if(f.k!==null){const c=h("div","glosa");c.appendChild(h("p",null,n.n));raiz.appendChild(veredicto(f.k===n.ok,f.dicho,f.k===n.ok?"Has sumado 5 puntos.":`La respuesta es: ${n.ops[n.ok]}.`));raiz.appendChild(c);raiz.appendChild(boton("Continuar",avanzar))}
 }
-function final(){
+const CRITERIOS=[["Medida y pie quebrado",3],["Rima",2],["Figuras",3],["Ideas y léxico",2]];
+function resumen(){
   const pc=E.max?Math.round(100*E.pts/E.max):0;
-  const grado=pc>=90?"Heredero de los Manrique":pc>=75?"Trovador de cancionero":pc>=55?"Aprendiz de la glosa":"Alma todavía dormida";
-  const propios=E.poema.filter(x=>x.primera).length;
-  raiz.appendChild(h("p","acto","Fin del diálogo"));raiz.appendChild(h("h2",null,grado));
-  raiz.appendChild(muerte("Me voy sin ti, don Jorge. Volveré a su hora. Lo que has escrito, eso no sé cómo llevármelo."));
-  raiz.appendChild(h("p",null,`${E.pts} de ${E.max} puntos (${pc} %) y ${E.extra||0} puntos extra. Reconociste a la primera ${propios} de ${E.poema.length} sextillas de Manrique.`));
-  if(typeof E.respVidas==="string")raiz.appendChild(h("p","nota",`Al empezar dijiste que un hombre tiene: «${E.respVidas}»`));
+  const g=pc>=90?3:pc>=75?2:pc>=55?1:0;
+  const prim=E.poema.map(x=>({x,p:puntosDe(N[x.id],x.t1||x.tag)}));
+  const falta=CRITERIOS.map((c,i)=>prim.reduce((a,{p})=>a+(c[1]-p[i]),0));
+  const posible=CRITERIOS.map(c=>c[1]*prim.length);
+  const peor=falta.some(x=>x>0)?falta.map((x,i)=>x/(posible[i]||1)).reduce((m,x,i,a)=>x>a[m]?i:m,0):-1;
+  const todo=(i,m)=>prim.length>0&&prim.every(({p})=>p[i]===m);
+  const insignias=[
+    ["Sin quebrar el pie","Medida perfecta en todas tus primeras elecciones.",todo(0,3)],
+    ["Oído de trovador","Todas las rimas a la primera.",todo(1,2)],
+    ["Ubi sunt","Todos los retos respondidos correctamente.",!!E.rt&&E.rt.tot>0&&E.rt.ok===E.rt.tot],
+    ["Alma despierta","Reconociste a Manrique a la primera en todas las coplas.",prim.length>0&&E.poema.every(x=>x.primera)]];
+  let pendientes=0;
+  for(let a=E.acto0;a<ACTOS.length;a++)ACTOS[a].nodos.forEach(n=>{if(n.tipo==="ruta")pendientes+=n.ops.length-n.n});
+  return{pc,g,grado:["Alma todavía dormida","Aprendiz de la glosa","Trovador de cancionero","Heredero de los Manrique"][g],prim,falta,posible,peor,insignias,pendientes,
+    propios:E.poema.filter(x=>x.primera).length};
+}
+const DESPEDIDAS=[
+ "Aún duermes, don Jorge, pero has oído. Eso ya es empezar a despertar. Vuelve cuando quieras y te cuento cómo suena de verdad.",
+ "Sabes escuchar, y eso en un poeta vale mucho. Te falta oído para la música de tu padre. Vuelve a probarlo.",
+ "Dices las cosas como se decían en tu casa. Casi no distingo tus versos de los de la corte, y eso es un elogio.",
+ "Me voy sin ti, don Jorge, y te dejo lo que yo no puedo llevarme: lo que has dicho esta noche. Volveré a su hora."];
+function final(){
+  const R=resumen(), et=E.finEtapa||0;
+  if(et===0){
+    raiz.appendChild(h("p","acto","Fin del diálogo"));raiz.appendChild(h("h2",null,R.grado));
+    raiz.appendChild(muerte(DESPEDIDAS[R.g]));
+    const ep=h("div","glosa");ep.appendChild(h("span","quien","Fuera del juego"));
+    [ "Jorge Manrique murió el 24 de abril de 1479, herido en el asalto al castillo de Garcimuñoz, en la actual Santa María del Campo Rus (Cuenca). Las Coplas son su obra más célebre.",
+      "Una tradición cuenta que le hallaron en el seno dos coplas; suele identificarse la primera con «O mundo pues que nos matas». La noticia procede de una rúbrica atribuida a Rodrigo Osorio, y los estudiosos no pueden reconstruir qué hay de cierto. Conviene tratarla como leyenda, no como dato.",
+      "Recuerda también que en las Coplas la Muerte habla con don Rodrigo, no con Jorge. Este diálogo era una ficción para aprender cómo está hecho el poema."
+    ].forEach(t=>ep.appendChild(h("p",null,t)));
+    raiz.appendChild(ep);
+    raiz.appendChild(boton("Ver mi cancionero",()=>{E.finEtapa=1;pintar(true)}));
+    return;
+  }
+  raiz.appendChild(h("p","acto","Tu cancionero"));raiz.appendChild(h("h2",null,R.grado));
+  raiz.appendChild(h("p",null,`${E.pts} de ${E.max} puntos (${R.pc} %) y ${E.extra||0} puntos extra. Reconociste a la primera ${R.propios} de ${E.poema.length} sextillas de Manrique.`));
+  if(typeof E.respVidas==="string")raiz.appendChild(h("p","nota",`Al empezar dijiste que un hombre tiene: «${E.respVidas.replace(/[.\s]+$/,"")}». Al final de la noche has nombrado tres.`));
   const t=h("div","glosa");t.appendChild(h("span","quien","Las tres vidas"));
   [["Terrenal","«Este mundo es el camino / para el otro». Breve, mudable, igualada por la muerte."],["De la fama","«Otra vida más larga»: el recuerdo de las obras. Mejor que la terrenal, tampoco eterna."],["Eterna","«El vivir que es perdurable»: se gana con fe y obras, según el estado de cada uno."]].forEach(([a,b])=>{const p=h("p");p.appendChild(h("b",null,a+". "));p.append(b);t.appendChild(p)});
   raiz.appendChild(t);
+  // cancionero: las coplas que reconoció, en el orden del poema
+  raiz.appendChild(h("h3",null,"Las coplas de tu noche"));
+  const orden=E.poema.map((x,i)=>[x,i]).sort((a,b)=>parseInt(N[a[0].id].k)-parseInt(N[b[0].id].k)||a[1]-b[1]);
+  const cg=h("div","cancionero");
+  orden.forEach(([x])=>{const n=N[x.id],c=h("div","hoja "+(x.primera?"si":"no"));
+    c.appendChild(h("span","num","Copla "+n.k));c.appendChild(estrofa(n.o));
+    c.appendChild(h("span","marca",x.primera?"✓ La reconociste a la primera":"✗ Te costó: repásala"));cg.appendChild(c)});
+  raiz.appendChild(cg);
+  if(R.pendientes>0)raiz.appendChild(h("p","nota",`Las sendas que no elegiste esconden ${R.pendientes} sextillas más. Vuelve a jugar para recorrerlas.`));
+  // estadísticas útiles
+  raiz.appendChild(h("h3",null,"Qué dominas y qué repasar"));
+  const ul=h("ul","rubrica");CRITERIOS.forEach(([nom],i)=>{const li=h("li");li.appendChild(h("span",null,nom));
+    li.appendChild(h("b",null,`${R.posible[i]-R.falta[i]} de ${R.posible[i]}`));ul.appendChild(li)});raiz.appendChild(ul);
+  raiz.appendChild(h("p",null,R.peor<0?"En las coplas que eligieron tus manos no has perdido ni un punto en ningún criterio.":`Criterio a reforzar: ${CRITERIOS[R.peor][0].toLowerCase()}.`));
+  const falladas=E.poema.filter(x=>!x.primera).map(x=>N[x.id].k);
+  if(falladas.length)raiz.appendChild(h("p","nota","Coplas para repasar: "+[...new Set(falladas)].join(", ")+"."));
+  raiz.appendChild(h("h3",null,"Insignias"));
+  const ins=h("ul","insignias");R.insignias.forEach(([nom,txt,ok])=>{const li=h("li",ok?"ganada":"bloqueada");
+    li.appendChild(h("b",null,(ok?"◆ ":"◇ ")+nom));li.appendChild(h("span",null,txt));ins.appendChild(li)});raiz.appendChild(ins);
   taller();
-  const rep=()=>`Coplas: diálogo con la Muerte\nAlumno/a: ${$("nombre").value||"(sin nombre)"}\nResultado: ${E.pts}/${E.max} (${pc} %) · ${grado}\nPuntos extra de los retos opcionales: ${E.extra||0}\nDesde el acto ${E.acto0+1}\nSextillas originales a la primera: ${propios}/${E.poema.length}\nCoplas falladas: ${E.poema.filter(x=>!x.primera).map(x=>N[x.id].k).join(", ")||"ninguna"}\n\nMi sextilla:\n${$("mia").value||"(sin escribir)"}`;
+  const rep=()=>`Coplas: diálogo con la Muerte\nAlumno/a: ${$("nombre").value||"(sin nombre)"}\nResultado: ${E.pts}/${E.max} (${R.pc} %) · ${R.grado}\nPuntos extra de los retos opcionales: ${E.extra||0}\nDesde el acto ${E.acto0+1}\nSextillas originales a la primera: ${R.propios}/${E.poema.length}\nCoplas falladas: ${E.poema.filter(x=>!x.primera).map(x=>N[x.id].k).join(", ")||"ninguna"}\nCriterio a reforzar: ${R.peor<0?"ninguno":CRITERIOS[R.peor][0].toLowerCase()}\nInsignias: ${R.insignias.filter(i=>i[2]).map(i=>i[0]).join(", ")||"ninguna"}\n\nMi sextilla:\n${$("mia").value||"(sin escribir)"}`;
   const lab=h("label",null,"Tu nombre, para entregar el resultado");lab.htmlFor="nombre";const inp=h("input");inp.id="nombre";inp.value=E.nombre;inp.oninput=()=>{E.nombre=inp.value;guardar()};
   const out=h("textarea");out.id="informe";out.readOnly=true;out.rows=10;out.hidden=true;
   raiz.appendChild(lab);raiz.appendChild(inp);

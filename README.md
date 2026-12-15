@@ -18,6 +18,10 @@ Cada sextilla vale 10 puntos: medida y pie quebrado (3), rima (2), figuras (3), 
 
 Al reconocer los versos de Manrique se explican la medida, la rima, las figuras y las ideas, resaltadas sobre la estrofa. Antes de la explicación hay un reto opcional de 2 puntos extra, que se cuentan aparte y no alteran el porcentaje. Las explicaciones están en `src/analisis.js`.
 
+## Final de la partida
+
+Primero, la despedida de la Muerte (cuatro, según el resultado) y un epílogo histórico que distingue la ficción de la realidad. Después, «tu cancionero»: las coplas reconocidas y falladas, el criterio a reforzar, cuatro insignias y el informe con ellos.
+
 ## Nota para el profesorado
 
 - En el poema, la Muerte habla con **don Rodrigo**. El diálogo con Jorge es una ficción didáctica.

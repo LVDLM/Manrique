@@ -22,6 +22,7 @@ h1{font-size:2.4rem;color:var(--rubrica)} h2{font-size:2.1rem} h3{font-size:1.5r
 @keyframes rombo{55%{transform:rotate(45deg) scale(1.8)}}
 #puntos{font-variant-numeric:tabular-nums;font-weight:600;color:var(--fg)}
 .cuerpo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:24px;align-items:start}
+.cuerpo.solo{grid-template-columns:minmax(0,1fr)}
 @media (max-width:820px){.cuerpo{grid-template-columns:minmax(0,1fr)}}
 #escena{display:flex;flex-direction:column;gap:16px;min-width:0;outline:none}
 #escena p{margin:0;max-width:62ch}
@@ -72,6 +73,14 @@ button.criterio:hover,.criterio[aria-pressed="true"]{border-color:var(--rubrica)
 .veredicto b{font-family:var(--disp);font-size:1.6rem} .veredicto.si{border-color:var(--azul)} .veredicto.si b{color:var(--azul)}
 .veredicto.no{border-color:var(--rubrica)} .veredicto.no b{color:var(--rubrica)}
 @media (prefers-reduced-motion:no-preference){.veredicto{animation:llega .45s ease-out}}
+.cancionero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:12px}
+.cancionero .hoja{background:var(--hoja);border:1px solid var(--linea);border-left-width:4px;padding:10px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cancionero .hoja.si{border-left-color:var(--azul)} .cancionero .hoja.no{border-left-color:var(--rubrica)}
+.marca{font-size:.9rem;color:var(--suave)} .hoja.si .marca{color:var(--azul)} .hoja.no .marca{color:var(--rubrica)}
+.insignias{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:10px}
+.insignias li{display:flex;flex-direction:column;gap:2px;border:1px solid var(--linea);padding:10px 14px;background:var(--hoja)}
+.insignias .ganada{border-color:var(--oro);border-width:2px} .insignias .ganada b{color:var(--oro)}
+.insignias .bloqueada{opacity:.65} .insignias span{font-size:.95rem;color:var(--suave)}
 .glosa{background:var(--hoja);border:1px solid var(--linea);padding:12px 16px;display:flex;flex-direction:column;gap:6px}
 input,textarea{font:inherit;background:var(--hoja);color:var(--fg);border:1px solid var(--linea);padding:8px 10px;width:100%;max-width:32rem}
 .cuenta li.ok{color:var(--azul)} .cuenta li.no{color:var(--rubrica)}
