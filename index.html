@@ -85,6 +85,9 @@ button.criterio:hover,.criterio[aria-pressed="true"]{border-color:var(--rubrica)
 .insignias{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:10px}
 .insignias li{display:flex;flex-direction:column;gap:2px;border:1px solid var(--linea);padding:10px 14px;background:var(--hoja)}
 .insignias .ganada{border-color:var(--oro);border-width:2px} .insignias .ganada b{color:var(--oro)}
+.muerte.se-va{animation:desvanece 1s ease-in forwards}
+@keyframes desvanece{to{opacity:0;filter:blur(4px);transform:translateX(-14px)}}
+.porconseguir{margin-top:4px} .porconseguir summary{cursor:pointer;color:var(--suave);margin-bottom:8px}
 .insignias .bloqueada{opacity:.65} .insignias span{font-size:.95rem;color:var(--suave)}
 .glosa{background:var(--hoja);border:1px solid var(--linea);padding:12px 16px;display:flex;flex-direction:column;gap:6px}
 input,textarea{font:inherit;background:var(--hoja);color:var(--fg);border:1px solid var(--linea);padding:8px 10px;width:100%;max-width:32rem}
@@ -505,6 +508,9 @@ function reto(n){
   if(f.k!==null){const c=h("div","glosa");c.appendChild(h("p",null,n.n));raiz.appendChild(veredicto(f.k===n.ok,f.dicho,f.k===n.ok?"Has sumado 5 puntos.":`La respuesta es: ${n.ops[n.ok]}.`));raiz.appendChild(c);raiz.appendChild(boton("Continuar",avanzar))}
 }
 const CRITERIOS=[["Medida y pie quebrado",3],["Rima",2],["Figuras",3],["Ideas y léxico",2]];
+const CLAVE_LOGROS="coplas-manrique-logros-v1";
+function logrosPrevios(){try{return JSON.parse(localStorage.getItem(CLAVE_LOGROS))||{}}catch(e){return {}}}
+function guardarLogros(l){try{localStorage.setItem(CLAVE_LOGROS,JSON.stringify({...logrosPrevios(),...Object.fromEntries(Object.entries(l).filter(([,v])=>v))}))}catch(e){}}
 function resumen(){
   const pc=E.max?Math.round(100*E.pts/E.max):0;
   const g=pc>=90?3:pc>=75?2:pc>=55?1:0;
@@ -512,12 +518,19 @@ function resumen(){
   const falta=CRITERIOS.map((c,i)=>prim.reduce((a,{p})=>a+(c[1]-p[i]),0));
   const posible=CRITERIOS.map(c=>c[1]*prim.length);
   const peor=falta.some(x=>x>0)?falta.map((x,i)=>x/(posible[i]||1)).reduce((m,x,i,a)=>x>a[m]?i:m,0):-1;
-  const todo=(i,m)=>prim.length>0&&prim.every(({p})=>p[i]===m);
+  const mitad=i=>R_posible(i)>0&&(posible[i]-falta[i])*2>posible[i]; // más del 50 % de los puntos posibles del criterio
+  const R_posible=i=>posible[i];
+  const previos=logrosPrevios();
   const insignias=[
-    ["Sin quebrar el pie","Medida perfecta en todas tus primeras elecciones.",todo(0,3)],
-    ["Oído de trovador","Todas las rimas a la primera.",todo(1,2)],
+    ["Primera conversación con la Muerte","Recorriste el diálogo entero, desde el primer acto.",E.acto0===0||!!previos.conv],
+    ["Primera partida terminada","Llegaste al final de tu primera partida.",true],
+    ["Compás de trovador","Más de la mitad de los puntos de medida y pie quebrado.",mitad(0)],
+    ["Oído de trovador","Más de la mitad de los puntos de rima.",mitad(1)],
+    ["Ojo de glosador","Más de la mitad de los puntos de figuras.",mitad(2)],
+    ["Mente despierta","Más de la mitad de los puntos de ideas y léxico.",mitad(3)],
     ["Ubi sunt","Todos los retos respondidos correctamente.",!!E.rt&&E.rt.tot>0&&E.rt.ok===E.rt.tot],
     ["Alma despierta","Reconociste a Manrique a la primera en todas las coplas.",prim.length>0&&E.poema.every(x=>x.primera)]];
+  guardarLogros({conv:insignias[0][2],partida:true});
   let pendientes=0;
   for(let a=E.acto0;a<ACTOS.length;a++)ACTOS[a].nodos.forEach(n=>{if(n.tipo==="ruta")pendientes+=n.ops.length-n.n});
   return{pc,g,grado:["Alma todavía dormida","Aprendiz de la glosa","Trovador de cancionero","Heredero de los Manrique"][g],prim,falta,posible,peor,insignias,pendientes,
@@ -539,7 +552,11 @@ function final(){
       "Recuerda también que en las Coplas la Muerte habla con don Rodrigo, no con Jorge. Este diálogo era una ficción para aprender cómo está hecho el poema."
     ].forEach(t=>ep.appendChild(h("p",null,t)));
     raiz.appendChild(ep);
-    raiz.appendChild(boton("Ver mi cancionero",()=>{E.finEtapa=1;pintar(true)}));
+    const ver=boton("Ver mi cancionero",()=>{
+      const m=raiz.querySelector(".muerte"),sigue=()=>{E.finEtapa=1;pintar(true)};
+      if(!m||matchMedia("(prefers-reduced-motion: reduce)").matches)return sigue();
+      ver.disabled=true;m.classList.add("se-va");setTimeout(sigue,1000)});
+    raiz.appendChild(ver);
     return;
   }
   raiz.appendChild(h("p","acto","Tu cancionero"));raiz.appendChild(h("h2",null,R.grado));
@@ -564,9 +581,12 @@ function final(){
   raiz.appendChild(h("p",null,R.peor<0?"En las coplas que eligieron tus manos no has perdido ni un punto en ningún criterio.":`Criterio a reforzar: ${CRITERIOS[R.peor][0].toLowerCase()}.`));
   const falladas=E.poema.filter(x=>!x.primera).map(x=>N[x.id].k);
   if(falladas.length)raiz.appendChild(h("p","nota","Coplas para repasar: "+[...new Set(falladas)].join(", ")+"."));
-  raiz.appendChild(h("h3",null,"Insignias"));
-  const ins=h("ul","insignias");R.insignias.forEach(([nom,txt,ok])=>{const li=h("li",ok?"ganada":"bloqueada");
-    li.appendChild(h("b",null,(ok?"◆ ":"◇ ")+nom));li.appendChild(h("span",null,txt));ins.appendChild(li)});raiz.appendChild(ins);
+  raiz.appendChild(h("h3",null,"Insignias obtenidas"));
+  const lista=(arr,cls)=>{const ul=h("ul","insignias");arr.forEach(([nom,txt])=>{const li=h("li",cls);
+    li.appendChild(h("b",null,(cls==="ganada"?"◆ ":"◇ ")+nom));li.appendChild(h("span",null,txt));ul.appendChild(li)});return ul};
+  const ganadas=R.insignias.filter(x=>x[2]),pend=R.insignias.filter(x=>!x[2]);
+  raiz.appendChild(ganadas.length?lista(ganadas,"ganada"):h("p","nota","Todavía ninguna. Prueba otra partida."));
+  if(pend.length){const d=h("details","porconseguir");d.appendChild(h("summary",null,`Por conseguir (${pend.length})`));d.appendChild(lista(pend,"bloqueada"));raiz.appendChild(d)}
   taller();
   const rep=()=>`Coplas: diálogo con la Muerte\nAlumno/a: ${$("nombre").value||"(sin nombre)"}\nResultado: ${E.pts}/${E.max} (${R.pc} %) · ${R.grado}\nPuntos extra de los retos opcionales: ${E.extra||0}\nDesde el acto ${E.acto0+1}\nSextillas originales a la primera: ${R.propios}/${E.poema.length}\nCoplas falladas: ${E.poema.filter(x=>!x.primera).map(x=>N[x.id].k).join(", ")||"ninguna"}\nCriterio a reforzar: ${R.peor<0?"ninguno":CRITERIOS[R.peor][0].toLowerCase()}\nInsignias: ${R.insignias.filter(i=>i[2]).map(i=>i[0]).join(", ")||"ninguna"}\n\nMi sextilla:\n${$("mia").value||"(sin escribir)"}`;
   const lab=h("label",null,"Tu nombre, para entregar el resultado");lab.htmlFor="nombre";const inp=h("input");inp.id="nombre";inp.value=E.nombre;inp.oninput=()=>{E.nombre=inp.value;guardar()};
