@@ -20,7 +20,7 @@ Al reconocer los versos de Manrique se explican la medida, la rima, las figuras 
 
 ## Final de la partida
 
-Primero, la despedida de la Muerte (cuatro, según el resultado) y un epílogo histórico que distingue la ficción de la realidad. Después, «tu cancionero»: las coplas reconocidas y falladas, el criterio a reforzar, ocho insignias y el informe con ellos.
+Primero, la despedida de la Muerte (cuatro, según el resultado) y un epílogo histórico que distingue la ficción de la realidad. Después, «tu cancionero»: las coplas reconocidas y falladas, el criterio a reforzar, doce insignias (las de medida, rima, figuras e ideas, en dos niveles: más del 50 % y todos los puntos) y el informe con ellos.
 
 ## Nota para el profesorado
 

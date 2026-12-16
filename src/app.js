@@ -53,8 +53,10 @@ function marcador(){
 }
 function puntosDe(n,tag){
   if(tag==="o")return[3,2,3,2];
-  const p=n[tag].p.slice(); const v=n[tag].t.split("|");
-  p[1]=[0,1,2].every(i=>rima(v[i])===rima(v[i+3]))?2:Math.min(p[1],1);
+  const p=n[tag].p.slice();
+  if(tag==="b"){p[0]=Math.min(p[0],2);p[1]=Math.min(p[1],1)} // parecerse a Manrique sin ser Manrique: la forma impecable solo es de la copla original
+  const v=n[tag].t.split("|");
+  p[1]=[0,1,2].every(i=>rima(v[i])===rima(v[i+3]))?Math.min(p[1],tag==="b"?1:2):Math.min(p[1],1);
   return p;
 }
 const suma=a=>a.reduce((x,y)=>x+y,0);
@@ -179,14 +181,19 @@ function resumen(){
   const peor=falta.some(x=>x>0)?falta.map((x,i)=>x/(posible[i]||1)).reduce((m,x,i,a)=>x>a[m]?i:m,0):-1;
   const mitad=i=>R_posible(i)>0&&(posible[i]-falta[i])*2>posible[i]; // más del 50 % de los puntos posibles del criterio
   const R_posible=i=>posible[i];
+  const todo=i=>posible[i]>0&&falta[i]===0;
   const previos=logrosPrevios();
   const insignias=[
     ["Primera conversación con la Muerte","Recorriste el diálogo entero, desde el primer acto.",E.acto0===0||!!previos.conv],
     ["Primera partida terminada","Llegaste al final de tu primera partida.",true],
     ["Compás de trovador","Más de la mitad de los puntos de medida y pie quebrado.",mitad(0)],
+    ["Compás de oro","Todos los puntos de medida y pie quebrado.",todo(0)],
     ["Oído de trovador","Más de la mitad de los puntos de rima.",mitad(1)],
+    ["Oído de oro","Todos los puntos de rima.",todo(1)],
     ["Ojo de glosador","Más de la mitad de los puntos de figuras.",mitad(2)],
+    ["Ojo de oro","Todos los puntos de figuras.",todo(2)],
     ["Mente despierta","Más de la mitad de los puntos de ideas y léxico.",mitad(3)],
+    ["Mente de oro","Todos los puntos de ideas y léxico.",todo(3)],
     ["Ubi sunt","Todos los retos respondidos correctamente.",!!E.rt&&E.rt.tot>0&&E.rt.ok===E.rt.tot],
     ["Alma despierta","Reconociste a Manrique a la primera en todas las coplas.",prim.length>0&&E.poema.every(x=>x.primera)]];
   guardarLogros({conv:insignias[0][2],partida:true});
