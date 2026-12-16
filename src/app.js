@@ -278,3 +278,17 @@ function inicio(){
   const d=h("p","nota","¿Una sesión por acto? Empieza en el ");d.appendChild(boton("segundo",()=>empezar(1),"link"));d.append(" o en el ");d.appendChild(boton("tercero",()=>empezar(2),"link"));d.append(".");raiz.appendChild(d);
 }
 inicio();
+// Código Konami: muestra un botón (solo para el profesor) que salta al final de la partida
+(function(){
+  const K=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];let i=0;
+  addEventListener("keydown",e=>{
+    const t=e.key.length===1?e.key.toLowerCase():e.key;
+    i=t===K[i]?i+1:(t===K[0]?1:0);
+    if(i<K.length||document.getElementById("salto-final"))return;i=0;
+    const b=boton("Ir al final del juego",()=>{
+      if(!E)E=nuevo(2);
+      E.fin=true;E.entreacto=false;E.fase=null;E.cola=[];E.finEtapa=0;b.remove();pintar(true)},"btn");
+    b.id="salto-final";
+    b.style.cssText="position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.35)";
+    document.body.appendChild(b)});
+})();
