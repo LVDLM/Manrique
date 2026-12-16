@@ -63,3 +63,12 @@ const REACCION={
   "Cuenta las sílabas, que yo tengo tiempo de sobra.","Se te ha quebrado algo más que el pie.","Respira y vuelve a oírlo: no suena."]};
 const ACIERTO=["¡Correcto!","¡Muy bien visto!","¡Exacto!","¡Así es!","¡Buen ojo!","¡Acertaste de lleno!","¡Respuesta certera!","¡Eso es!"];
 const FALLO=["No era esa.","Esta vez no.","Casi, pero no.","Hay que mirarlo otra vez."];
+
+// Cuando eligen la versión que imita bien a Manrique sin ser la suya
+const CERCANO=[
+ "No es lo que Manrique escribiría, pero has captado su estilo.",
+ "Suena a Manrique, pero no es de Manrique: te has acercado mucho.",
+ "Casi. Has oído la música de las Coplas, aunque estos versos no son suyos.",
+ "Buen oído: la forma se parece a la suya. Falta lo que solo él sabía decir.",
+ "Manrique lo habría dicho de otro modo, pero vas por buen camino.",
+ "Se nota que has leído las Coplas. Estos versos se le parecen, sin llegar a ser los suyos."];

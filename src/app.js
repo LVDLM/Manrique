@@ -118,7 +118,9 @@ function verso(v){
   if(tag!=="o"){
     const ul=h("ul","rubrica");[["Medida y pie quebrado",3],["Rima",2],["Figuras",3],["Ideas y léxico",2]].forEach(([nom,m],i)=>{
       const li=h("li");li.appendChild(h("span",null,nom));li.appendChild(h("b",null,p[i]+" de "+m));ul.appendChild(li)});
-    res.appendChild(ul);res.appendChild(h("p",null,n[tag].w));
+    res.appendChild(ul);
+    if(tag==="b"){f.cercano=f.cercano||frase("cercano",CERCANO);res.appendChild(h("p","cercano",f.cercano))}
+    res.appendChild(h("p",null,n[tag].w));
   }
   const puedeEnmendar=tag!=="o"&&f.intentos.length===1;
   if(tag==="o"||!puedeEnmendar){

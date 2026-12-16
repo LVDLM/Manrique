@@ -38,3 +38,7 @@ Primero, la despedida de la Muerte (cuatro, según el resultado) y un epílogo h
 ## Editar
 
 Las fuentes están en `src/`. Tras cambiarlas: `python3 src/build.py`.
+
+## Icono y miniatura al compartir
+
+En `img/` están el favicon (`favicon.ico`, `icono-16/32/48/64/180/192/512.png`), el `apple-touch-icon.png` y `miniatura-compartir.png` (1200×630), todos a partir del retrato de la Muerte. `src/build.py` los enlaza en la cabecera de `index.html` (etiquetas `og:` y `twitter:`). Para que la miniatura salga al compartir el enlace hay que activar GitHub Pages (Settings → Pages → rama `main`, carpeta raíz); la dirección esperada es `https://lvdlm.github.io/Manrique/`. Si el repositorio se publica en otra dirección, cambia `BASE` en `src/build.py`.
